@@ -23,6 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-scripts/*
-docs/agent/
-!docs/agent/STATE.md
+/scripts/
+/docs/agent/*
+!/docs/agent/STATE.md
