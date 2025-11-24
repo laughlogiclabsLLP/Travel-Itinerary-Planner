@@ -2,19 +2,21 @@
 
 from fastapi.testclient import TestClient
 
-from app.main import app
 
-client = TestClient(app)
-
-
-def test_health_endpoint_is_available() -> None:
+def test_health_endpoint_is_available(client: TestClient) -> None:
     response = client.get("/api/v1/health")
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "version": "0.1.0"}
 
 
-def test_health_endpoint_is_public() -> None:
+def test_health_endpoint_is_public(client: TestClient) -> None:
     response = client.get("/api/v1/health", headers={"Authorization": "Bearer absent"})
 
     assert response.status_code == 200
+
+
+def test_unknown_route_returns_not_found(client: TestClient) -> None:
+    response = client.get("/api/v1/missing")
+
+    assert response.status_code == 404
