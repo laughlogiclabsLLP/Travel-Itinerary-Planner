@@ -1,11 +1,3 @@
-import React from 'react';
+const About = () => <h1>About</h1>
 
-const About = () => {
-    return(
-        <div>
-            <h1>About Us</h1>
-        </div>
-    );
-};
-
-export default About;
+export default About
