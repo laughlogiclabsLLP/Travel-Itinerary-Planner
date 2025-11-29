@@ -1,3 +1,5 @@
+[![CI](https://github.com/laughlogiclabsLLP/Travel-Itinerary-Planner/actions/workflows/ci.yml/badge.svg)](https://github.com/laughlogiclabsLLP/Travel-Itinerary-Planner/actions/workflows/ci.yml)
+
 # Running Backend
 
 The Python backend requires Python 3.12.
