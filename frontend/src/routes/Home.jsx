@@ -1,11 +1,3 @@
-import React from 'react';
+const Home = () => <h1>Welcome to Our Website</h1>
 
-const Home = () => {
-    return(
-        <div>
-            <h1>Welcome to Our Website</h1>
-        </div>
-    );
-};
-
-export default Home;
+export default Home

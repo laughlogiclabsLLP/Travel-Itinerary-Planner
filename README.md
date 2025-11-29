@@ -23,7 +23,12 @@ python manage.py runserver
 ```powershell
 npm install
 npm run dev
+npm run test
+npm run build
+npm run lint
 ```
+
+Vite forwards `/api` requests to `http://localhost:8000`. Start the backend first, then open the frontend dev server. The Home page shows `API: ok` when the health endpoint is reachable and `API: unavailable` when it is not. Unknown routes render a 404 page.
 
 # Testing
 

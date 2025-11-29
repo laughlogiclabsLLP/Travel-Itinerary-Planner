@@ -1,11 +1,3 @@
-import React from 'react';
+const Register = () => <h1>Register</h1>
 
-const Register = () => {
-    return(
-        <div>
-            <h1>Register</h1>
-        </div>
-    );
-};
-
-export default Register;
+export default Register
