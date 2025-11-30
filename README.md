@@ -50,3 +50,7 @@ At repository root, install and run the pre-commit hooks:
 python -m pre_commit install
 python -m pre_commit run --all-files
 ```
+
+## CI and merge protection
+
+GitHub Actions runs separate `Backend checks` and `Frontend checks` jobs for pull requests targeting `main`. In repository settings, protect `main` and require both checks to pass before merging; this repository setting cannot be configured from the workflow file alone.
