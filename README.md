@@ -1,56 +1,77 @@
 [![CI](https://github.com/laughlogiclabsLLP/Travel-Itinerary-Planner/actions/workflows/ci.yml/badge.svg)](https://github.com/laughlogiclabsLLP/Travel-Itinerary-Planner/actions/workflows/ci.yml)
 
-# Running Backend
+# Travel Itinerary Planner
 
-The Python backend requires Python 3.12.
+A travel-planning application with a FastAPI backend and a React frontend. The frontend requests live API health information and provides routed starter pages for future itinerary features.
 
-```powershell
+## Prerequisites
+
+- Python 3.12
+- Node.js 20 or newer and npm
+- GNU Make (optional; the commands below can also be run directly)
+
+## Quickstart
+
+From the repository root, install backend and frontend dependencies:
+
+```sh
+python -m pip install -r backend/requirements-dev.txt
+npm install
+```
+
+Start the backend in a terminal:
+
+```sh
 cd backend
-python -m pip install -r requirements-dev.txt
 python -m uvicorn app.main:app --reload
 ```
 
-The FastAPI health endpoint is available at `http://localhost:8000/api/v1/health`.
+Start the frontend in a second terminal from the repository root:
 
-The inherited Django application remains available for compatibility checks:
-
-```powershell
-cd backend
-python manage.py check
-python manage.py runserver
-```
-
-# Running React Project
-
-```powershell
-npm install
+```sh
 npm run dev
-npm run test
-npm run build
-npm run lint
 ```
 
-Vite forwards `/api` requests to `http://localhost:8000`. Start the backend first, then open the frontend dev server. The Home page shows `API: ok` when the health endpoint is reachable and `API: unavailable` when it is not. Unknown routes render a 404 page.
+Open the Vite URL shown in the terminal. The Home page reports `API: ok` when `http://localhost:8000/api/v1/health` is reachable and `API: unavailable` when the API is stopped. The Vite development server proxies `/api` requests to the backend. Unknown frontend routes show a 404 page.
 
-# Testing
+## Make targets
 
-From the `backend/` directory, run:
+The Makefile provides these shortcuts from the repository root:
 
-```powershell
-python -m ruff check .
-python -m mypy app
+| Target | Purpose |
+| --- | --- |
+| `make setup` | Install Python development and npm dependencies |
+| `make dev-api` | Run the FastAPI development server |
+| `make dev-web` | Run the Vite development server |
+| `make test` | Run backend pytest and frontend Vitest suites |
+| `make lint` | Run backend Ruff and mypy plus frontend ESLint |
+
+## Testing
+
+Run all tests with `make test`, or run the suites separately:
+
+```sh
+cd backend
 python -m pytest -q
 ```
 
-Pytest generates an HTML coverage report in `backend/htmlcov/` and requires at least 80% coverage.
-
-At repository root, install and run the pre-commit hooks:
-
-```powershell
-python -m pre_commit install
-python -m pre_commit run --all-files
+```sh
+npm test
 ```
 
-## CI and merge protection
+Backend pytest writes an HTML coverage report to `backend/htmlcov/` and enforces a minimum of 80% coverage. Run lint and type checks with `make lint`; create a production frontend bundle with `npm run build`.
 
-GitHub Actions runs separate `Backend checks` and `Frontend checks` jobs for pull requests targeting `main`. In repository settings, protect `main` and require both checks to pass before merging; this repository setting cannot be configured from the workflow file alone.
+## Project status
+
+| Ticket | Status |
+| --- | --- |
+| TIP-101 — Repository audit | Complete |
+| TIP-102 — Backend structure and health API | Complete |
+| TIP-103 — Test and lint tooling | Complete |
+| TIP-104 — React frontend scaffold | Complete |
+| TIP-105 — CI pipeline | Workflow merged; requiring both checks in GitHub branch protection remains a repository-settings task |
+| TIP-106 — Setup and contributing documentation | Complete |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch, commit, testing, and pull request guidance.
