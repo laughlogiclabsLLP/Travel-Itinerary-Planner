@@ -72,6 +72,14 @@ Backend pytest writes an HTML coverage report to `backend/htmlcov/` and enforces
 | TIP-105 — CI pipeline | Workflow merged; requiring both checks in GitHub branch protection remains a repository-settings task |
 | TIP-106 — Setup and contributing documentation | Complete |
 
+## Sprint 1 delivery
+
+Version 0.1.0 closes the starter-app sprint. See [CHANGELOG.md](CHANGELOG.md) for delivered features and known limitations. The live Home demo below shows the API responding through Vite's development proxy.
+
+![Sprint 1 Home with API: ok](docs/sprints/assets/sprint-01-home.png)
+
+Sprint 3 authentication depends on Sprint 2's database and users model; it is not part of this release.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch, commit, testing, and pull request guidance.
