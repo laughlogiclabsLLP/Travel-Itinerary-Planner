@@ -81,8 +81,6 @@ Read the [Sprint 1 report](docs/sprints/sprint-01-report.md) for verification an
 
 ![Sprint 1 Home with API: ok](docs/sprints/assets/sprint-01-home.png)
 
-Sprint 3 authentication depends on Sprint 2's database and users model; it is not part of this release.
-
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch, commit, testing, and pull request guidance.
