@@ -20,3 +20,4 @@ def test_unknown_route_returns_not_found(client: TestClient) -> None:
     response = client.get("/api/v1/missing")
 
     assert response.status_code == 404
+    assert response.json() == {"error": {"code": "HTTP_404", "message": "Not Found"}}

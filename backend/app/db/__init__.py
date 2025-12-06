@@ -1,0 +1,1 @@
+"""Database infrastructure reserved for the persistence ticket."""

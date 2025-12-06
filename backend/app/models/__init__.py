@@ -1,0 +1,1 @@
+"""Application models; no persistent entities are defined yet."""
