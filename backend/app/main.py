@@ -1,13 +1,29 @@
 """FastAPI application entry point."""
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from app.services.health import get_health_status
+from app.api.v1.health import router as health_router
+from app.core.config import Settings, get_settings
+from app.core.errors import register_exception_handlers
+from app.core.logging import configure_logging
 
-app = FastAPI(title="Travel Itinerary Planner", version="0.1.0")
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    """Create an application using the provided or cached environment settings."""
+    settings = settings or get_settings()
+    configure_logging(settings.log_level)
+    application = FastAPI(title=settings.app_name, version=settings.app_version)
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    register_exception_handlers(application)
+    application.include_router(health_router, prefix="/api/v1")
+    return application
 
 
-@app.get("/api/v1/health")
-def health() -> dict[str, str]:
-    """Return API health and version information."""
-    return get_health_status()
+app = create_app()

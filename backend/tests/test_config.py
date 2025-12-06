@@ -5,7 +5,7 @@ import logging
 from pathlib import Path
 
 from app.core.config import Settings
-from app.core.logging import JsonFormatter, configure_logging
+from app.core.logging import JsonFormatter, JsonStreamHandler, configure_logging
 
 
 def test_environment_overrides_defaults(monkeypatch, tmp_path: Path) -> None:
@@ -31,5 +31,5 @@ def test_logging_setup_is_idempotent() -> None:
     configure_logging("INFO")
     configure_logging("DEBUG")
     logger = logging.getLogger("app")
-    assert sum(bool(getattr(h, "_tip_json_handler", False)) for h in logger.handlers) == 1
+    assert sum(isinstance(h, JsonStreamHandler) for h in logger.handlers) == 1
     assert logger.level == logging.DEBUG

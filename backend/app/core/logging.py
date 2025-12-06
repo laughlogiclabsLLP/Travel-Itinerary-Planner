@@ -3,6 +3,11 @@
 import json
 import logging
 from datetime import UTC, datetime
+from typing import TextIO
+
+
+class JsonStreamHandler(logging.StreamHandler[TextIO]):
+    """Identify the stream handler owned by the application."""
 
 
 class JsonFormatter(logging.Formatter):
@@ -23,10 +28,9 @@ class JsonFormatter(logging.Formatter):
 def configure_logging(level: str) -> None:
     """Configure an application-owned stream handler without altering root handlers."""
     logger = logging.getLogger("app")
-    if not any(getattr(handler, "_tip_json_handler", False) for handler in logger.handlers):
-        handler = logging.StreamHandler()
+    if not any(isinstance(handler, JsonStreamHandler) for handler in logger.handlers):
+        handler = JsonStreamHandler()
         handler.setFormatter(JsonFormatter())
-        handler._tip_json_handler = True  # type: ignore[attr-defined]
         logger.addHandler(handler)
     logger.setLevel(level)
     logger.propagate = False

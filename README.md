@@ -45,6 +45,8 @@ The API reads the optional repository-root `.env` file and `TIP_`-prefixed envir
 | `TIP_LOG_LEVEL` | `INFO` | Application log level: `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` |
 | `TIP_CORS_ORIGINS` | `["http://localhost:5173","http://127.0.0.1:5173"]` | JSON array of allowed browser origins; specify production origins explicitly |
 
+API routes use the `/api/v1` prefix. Errors return `{"error":{"code":"...","message":"..."}}`; unexpected errors do not expose internal details. Application log records are emitted as JSON. The model package is a placeholder until the first database migration; see the [pre-schema ERD](docs/architecture/erd.md).
+
 ## Make targets
 
 The Makefile provides these shortcuts from the repository root:
