@@ -34,6 +34,17 @@ npm run dev
 
 Open the Vite URL shown in the terminal. The Home page reports `API: ok` when `http://localhost:8000/api/v1/health` is reachable and `API: unavailable` when the API is stopped. The Vite development server proxies `/api` requests to the backend. Unknown frontend routes show a 404 page.
 
+## Configuration
+
+The API reads the optional repository-root `.env` file and `TIP_`-prefixed environment variables; environment variables take precedence. Copy [.env.example](.env.example) to `.env` to override defaults. Restart the API after changing settings. Never commit secrets.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `TIP_APP_NAME` | `Travel Itinerary Planner` | API title |
+| `TIP_APP_VERSION` | `0.1.0` | API version |
+| `TIP_LOG_LEVEL` | `INFO` | Application log level: `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` |
+| `TIP_CORS_ORIGINS` | `["http://localhost:5173","http://127.0.0.1:5173"]` | JSON array of allowed browser origins; specify production origins explicitly |
+
 ## Make targets
 
 The Makefile provides these shortcuts from the repository root:
