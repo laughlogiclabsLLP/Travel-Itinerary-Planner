@@ -47,6 +47,8 @@ The API reads the optional repository-root `.env` file and `TIP_`-prefixed envir
 
 API routes use the `/api/v1` prefix. Errors return `{"error":{"code":"...","message":"..."}}`; unexpected errors do not expose internal details. Application log records are emitted as JSON. The model package is a placeholder until the first database migration; see the [pre-schema ERD](docs/architecture/erd.md).
 
+Interactive API documentation is available at `http://localhost:8000/api/v1/docs`, with the OpenAPI specification at `/api/v1/openapi.json`.
+
 ## Make targets
 
 The Makefile provides these shortcuts from the repository root:

@@ -15,6 +15,10 @@ def test_configured_version_and_cors() -> None:
         assert response.headers["access-control-allow-origin"] == "https://client.example"
         denied = client.get("/api/v1/health", headers={"Origin": "https://other.example"})
         assert "access-control-allow-origin" not in denied.headers
+        assert client.get("/api/v1/openapi.json").status_code == 200
+        assert client.get("/api/v1/docs").status_code == 200
+        assert client.get("/api/v1/redoc").status_code == 200
+        assert client.get("/openapi.json").status_code == 404
 
 
 def test_http_validation_and_unexpected_errors() -> None:

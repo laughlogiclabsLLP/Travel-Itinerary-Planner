@@ -13,7 +13,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     """Create an application using the provided or cached environment settings."""
     settings = settings or get_settings()
     configure_logging(settings.log_level)
-    application = FastAPI(title=settings.app_name, version=settings.app_version)
+    application = FastAPI(
+        title=settings.app_name,
+        version=settings.app_version,
+        openapi_url="/api/v1/openapi.json",
+        docs_url="/api/v1/docs",
+        redoc_url="/api/v1/redoc",
+    )
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
