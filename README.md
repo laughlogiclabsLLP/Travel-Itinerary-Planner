@@ -84,13 +84,14 @@ Backend pytest writes an HTML coverage report to `backend/htmlcov/` and enforces
 | TIP-104 — React frontend scaffold | Complete |
 | TIP-105 — CI pipeline | Workflow merged; requiring both checks in GitHub branch protection remains a repository-settings task |
 | TIP-106 — Setup and contributing documentation | Complete |
-| TIP-107 — Sprint 1 close-out and Sprint 3 refinement | Delivered on feature branch; review and merge pending |
+| TIP-107 — Sprint 1 close-out | Merged; Sprint 3 refinement document subsequently removed |
+| TIP-108 — Application architecture | Versioned API, settings, logging, errors, and CORS implemented |
 
 ## Sprint 1 delivery
 
 Version 0.1.0 closes the starter-app sprint. See [CHANGELOG.md](CHANGELOG.md) for delivered features and known limitations. The live Home demo below shows the API responding through Vite's development proxy.
 
-Read the [Sprint 1 report](docs/sprints/sprint-01-report.md) for verification and carry-over, and the [Sprint 3 refinement](docs/sprints/sprint-03.md) for prerequisites and proposed estimates. Sprint 2 ticket IDs and scope still need approval before further implementation.
+Read the [Sprint 1 report](docs/sprints/sprint-01-report.md) for verification and carry-over. Sprint 2 persistence work is planned in TIP-109; its database and users model are prerequisites for authentication.
 
 ![Sprint 1 Home with API: ok](docs/sprints/assets/sprint-01-home.png)
 
