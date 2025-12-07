@@ -1,5 +1,9 @@
 """Database model and Alembic migration integration tests."""
 
+import os
+import shutil
+import subprocess
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -72,3 +76,44 @@ def test_session_dependency_closes(migrated_database: tuple[str, Config]) -> Non
     iterator.close()
     with Session(get_engine()) as check:
         assert check.query(User).count() == 0
+
+
+def test_alembic_cli_and_autogenerate_in_isolated_directory(tmp_path: Path) -> None:
+    """Exercise documented commands without modifying tracked migrations or the dev database."""
+    backend = Path(__file__).resolve().parents[1]
+    migrations = tmp_path / "migrations"
+    shutil.copytree(
+        backend / "migrations", migrations, ignore=shutil.ignore_patterns("__pycache__")
+    )
+    config = tmp_path / "alembic.ini"
+    config.write_text(
+        f"[alembic]\nscript_location = {migrations.as_posix()}\n"
+        f"prepend_sys_path = {backend.as_posix()}\npath_separator = os\n",
+        encoding="utf-8",
+    )
+    env = os.environ.copy()
+    env["TIP_DATABASE_URL"] = f"sqlite:///{(tmp_path / 'cli.sqlite3').as_posix()}"
+
+    def run_alembic(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "-m", "alembic", "-c", str(config), *args],
+            cwd=backend,
+            env=env,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    run_alembic("upgrade", "head")
+    run_alembic("check")
+    run_alembic("revision", "--autogenerate", "-m", "verify template")
+    revisions = list((migrations / "versions").glob("*.py"))
+    assert len(revisions) == 2
+    assert any("verify template" in path.read_text(encoding="utf-8") for path in revisions)
+    run_alembic("upgrade", "head")
+    run_alembic("downgrade", "base")
+    engine = create_engine(env["TIP_DATABASE_URL"])
+    try:
+        assert "users" not in inspect(engine).get_table_names()
+    finally:
+        engine.dispose()
