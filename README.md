@@ -46,9 +46,21 @@ The API reads the optional repository-root `.env` file and `TIP_`-prefixed envir
 | `TIP_LOG_LEVEL` | `INFO` | Application log level: `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` |
 | `TIP_CORS_ORIGINS` | `["http://localhost:5173","http://127.0.0.1:5173"]` | JSON array of allowed browser origins; specify production origins explicitly |
 
-API routes use the `/api/v1` prefix. Errors return `{"error":{"code":"...","message":"..."}}`; unexpected errors do not expose internal details. Application log records are emitted as JSON. The model package is a placeholder until the first database migration; see the [pre-schema ERD](docs/architecture/erd.md).
+API routes use the `/api/v1` prefix. Errors return `{"error":{"code":"...","message":"..."}}`; unexpected errors do not expose internal details. Application log records are emitted as JSON. See the [ERD](docs/architecture/erd.md) for the current schema.
 
 Interactive API documentation is available at `http://localhost:8000/api/v1/docs`, with the OpenAPI specification at `/api/v1/openapi.json`.
+
+## Database and migrations
+
+From the `backend` directory, after installing the development requirements:
+
+```sh
+alembic upgrade head
+alembic revision --autogenerate -m "describe change"
+alembic downgrade base
+```
+
+The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. The first migration creates the `users` table; no authentication fields or endpoints are included yet.
 
 ## Make targets
 

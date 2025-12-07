@@ -1,14 +1,18 @@
 # Entity relationship diagram
 
-There are no application database models or tables yet. The marker below is a **planning placeholder**, not an entity or a table. TIP-109 will replace it with the first real schema and ERD v1.
+The initial application schema contains one user identity table. Authentication fields are not yet present.
 
 ```mermaid
 erDiagram
-    NO_TABLES_YET {
-        string status "Placeholder only; no database entity"
+    USERS {
+        int id PK
+        string email UK
+        string display_name
+        datetime created_at
     }
 ```
 
 | Version | Sprint | Ticket | Change |
 | --- | --- | --- | --- |
 | v0 | 2 | TIP-108 | Reserve the model package; no persistent entities. |
+| v1 | 2 | TIP-109 | Create users with a unique email and creation timestamp. |
