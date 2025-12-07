@@ -42,12 +42,25 @@ The API reads the optional repository-root `.env` file and `TIP_`-prefixed envir
 | --- | --- | --- |
 | `TIP_APP_NAME` | `Travel Itinerary Planner` | API title |
 | `TIP_APP_VERSION` | `0.1.0` | API version |
+| `TIP_DATABASE_URL` | SQLite database at `backend/itinerary.sqlite3` | SQLAlchemy URL; relative SQLite paths are relative to the process working directory |
 | `TIP_LOG_LEVEL` | `INFO` | Application log level: `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` |
 | `TIP_CORS_ORIGINS` | `["http://localhost:5173","http://127.0.0.1:5173"]` | JSON array of allowed browser origins; specify production origins explicitly |
 
-API routes use the `/api/v1` prefix. Errors return `{"error":{"code":"...","message":"..."}}`; unexpected errors do not expose internal details. Application log records are emitted as JSON. The model package is a placeholder until the first database migration; see the [pre-schema ERD](docs/architecture/erd.md).
+API routes use the `/api/v1` prefix. Errors return `{"error":{"code":"...","message":"..."}}`; unexpected errors do not expose internal details. Application log records are emitted as JSON. See the [ERD](docs/architecture/erd.md) for the current schema.
 
 Interactive API documentation is available at `http://localhost:8000/api/v1/docs`, with the OpenAPI specification at `/api/v1/openapi.json`.
+
+## Database and migrations
+
+From the `backend` directory, after installing the development requirements:
+
+```sh
+alembic upgrade head
+alembic revision --autogenerate -m "describe change"
+alembic downgrade base
+```
+
+The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. The first migration creates the `users` table; no authentication fields or endpoints are included yet.
 
 ## Make targets
 
@@ -88,12 +101,13 @@ Backend pytest writes an HTML coverage report to `backend/htmlcov/` and enforces
 | TIP-106 — Setup and contributing documentation | Complete |
 | TIP-107 — Sprint 1 close-out | Merged; Sprint 3 refinement document subsequently removed |
 | TIP-108 — Application architecture | Versioned API, settings, logging, errors, and CORS implemented |
+| TIP-109 — Database and users | SQLite, Alembic, and users schema implemented; feature review pending |
 
 ## Sprint 1 delivery
 
 Version 0.1.0 closes the starter-app sprint. See [CHANGELOG.md](CHANGELOG.md) for delivered features and known limitations. The live Home demo below shows the API responding through Vite's development proxy.
 
-Read the [Sprint 1 report](docs/sprints/sprint-01-report.md) for verification and carry-over. Sprint 2 persistence work is planned in TIP-109; its database and users model are prerequisites for authentication.
+Read the [Sprint 1 report](docs/sprints/sprint-01-report.md) for verification and carry-over. The Sprint 2 users model and migrations are the foundation for future authentication work.
 
 ![Sprint 1 Home with API: ok](docs/sprints/assets/sprint-01-home.png)
 
