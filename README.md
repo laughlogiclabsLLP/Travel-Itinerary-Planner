@@ -101,12 +101,13 @@ Backend pytest writes an HTML coverage report to `backend/htmlcov/` and enforces
 | TIP-106 — Setup and contributing documentation | Complete |
 | TIP-107 — Sprint 1 close-out | Merged; Sprint 3 refinement document subsequently removed |
 | TIP-108 — Application architecture | Versioned API, settings, logging, errors, and CORS implemented |
+| TIP-109 — Database and users | SQLite, Alembic, and users schema implemented; feature review pending |
 
 ## Sprint 1 delivery
 
 Version 0.1.0 closes the starter-app sprint. See [CHANGELOG.md](CHANGELOG.md) for delivered features and known limitations. The live Home demo below shows the API responding through Vite's development proxy.
 
-Read the [Sprint 1 report](docs/sprints/sprint-01-report.md) for verification and carry-over. Sprint 2 persistence work is planned in TIP-109; its database and users model are prerequisites for authentication.
+Read the [Sprint 1 report](docs/sprints/sprint-01-report.md) for verification and carry-over. The Sprint 2 users model and migrations are the foundation for future authentication work.
 
 ![Sprint 1 Home with API: ok](docs/sprints/assets/sprint-01-home.png)
 

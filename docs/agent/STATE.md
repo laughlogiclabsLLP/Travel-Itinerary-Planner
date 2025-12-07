@@ -1,9 +1,9 @@
 # Agent state
 
 Current sprint: 2
-Current ticket: TIP-109
-Last commit date used: 2025-12-06 14:12:40 -0500
-Next free slot: 2025-12-06 17:25:13 -0500 (local schedule)
+Current ticket: TIP-110
+Last commit date used: 2025-12-07 13:54:21 -0400
+Next free slot: 2025-12-07 16:40:57 -0400 (local schedule)
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -13,12 +13,13 @@ Next free slot: 2025-12-06 17:25:13 -0500 (local schedule)
 - TIP-105 — CI pipeline workflow delivered (merged 2025-11-30)
 - TIP-106 — Makefile, contributing guide, and README v0 (completed 2025-11-30)
 - TIP-107 — Sprint 1 close and refine Sprint 3 (delivered on feature branch; scheduled 2025-12-03, verified 2026-12-26)
-- TIP-108 — Application architecture (feature branch ready for review)
+- TIP-108 — Application architecture (merged in PR 19)
+- TIP-109 — SQLAlchemy, Alembic, and User table with ERD v1 (feature branch ready for review)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
 - Existing Django-generated files remain for a later scoped cleanup ticket.
-- Sprint 2 persistence work is planned in TIP-109; Sprint 3 authentication depends on its users model, migrations, and ERD.
+- Sprint 3 authentication depends on the TIP-109 users model, migrations, and ERD; authentication fields and endpoints remain future work.
 - Sprint 3 refinement previously proposed 27h versus 20h; its document was subsequently removed, and capacity approval or splitting remains unresolved.
 - Sprint 1 heading budgets 30h but seven 5h tickets sum to 35h. Actual hours for TIP-107 were not independently tracked.
 - GNU Make targets remain unverified directly; root npm tooling does not satisfy a standalone frontend-package setup.
