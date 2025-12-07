@@ -42,6 +42,7 @@ The API reads the optional repository-root `.env` file and `TIP_`-prefixed envir
 | --- | --- | --- |
 | `TIP_APP_NAME` | `Travel Itinerary Planner` | API title |
 | `TIP_APP_VERSION` | `0.1.0` | API version |
+| `TIP_DATABASE_URL` | SQLite database at `backend/itinerary.sqlite3` | SQLAlchemy URL; relative SQLite paths are relative to the process working directory |
 | `TIP_LOG_LEVEL` | `INFO` | Application log level: `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` |
 | `TIP_CORS_ORIGINS` | `["http://localhost:5173","http://127.0.0.1:5173"]` | JSON array of allowed browser origins; specify production origins explicitly |
 
