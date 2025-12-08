@@ -62,6 +62,8 @@ alembic downgrade base
 
 The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. The first migration creates the `users` table; no authentication fields or endpoints are included yet.
 
+From the repository root, run `python scripts/check_erd_updated.py` to check the branch against `origin/main`. The guard requires the ERD file to change when a model or migration changes; fetch the base branch first. This checks that the diagram was updated, not that it accurately describes the schema.
+
 ## Make targets
 
 The Makefile provides these shortcuts from the repository root:

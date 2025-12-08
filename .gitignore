@@ -42,6 +42,7 @@ ENV/
 backend/db.sqlite3
 backend/itinerary.sqlite3
 
-/scripts/
+/scripts/*
+!/scripts/check_erd_updated.py
 /docs/agent/*
 !/docs/agent/STATE.md
