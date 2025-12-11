@@ -64,6 +64,8 @@ The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selec
 
 From the repository root, run `python scripts/check_erd_updated.py` to check the branch against `origin/main`. The guard requires the ERD file to change when a model or migration changes; fetch the base branch first. This checks that the diagram was updated, not that it accurately describes the schema.
 
+For pull requests targeting `main`, the backend CI job checks the pull-request head against the fetched `origin/main` merge base. A missing or deleted ERD fails the job when schema files change. Require the `Backend checks` status in GitHub branch protection to prevent merging a failing check.
+
 ## Make targets
 
 The Makefile provides these shortcuts from the repository root:
