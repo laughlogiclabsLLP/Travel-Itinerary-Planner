@@ -2,8 +2,8 @@
 
 Current sprint: 2
 Current ticket: TIP-110
-Last commit date used: 2025-12-07 13:54:21 -0400
-Next free slot: 2025-12-07 16:40:57 -0400 (local schedule)
+Last commit date used: 2025-12-11 13:02:29 -0400
+Next free slot: 2025-12-11 21:31:48 -0400 (local schedule)
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -14,10 +14,11 @@ Next free slot: 2025-12-07 16:40:57 -0400 (local schedule)
 - TIP-106 — Makefile, contributing guide, and README v0 (completed 2025-11-30)
 - TIP-107 — Sprint 1 close and refine Sprint 3 (delivered on feature branch; scheduled 2025-12-03, verified 2026-12-26)
 - TIP-108 — Application architecture (merged in PR 19)
-- TIP-109 — SQLAlchemy, Alembic, and User table with ERD v1 (feature branch ready for review)
+- TIP-109 — SQLAlchemy, Alembic, and User table with ERD v1 (merged in PR 22)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
+- TIP-110: guard and local Git-history tests are implemented; verify a hosted PR with a model-only change fails, then passes after the ERD changes. Keep TIP-110 open until verified.
 - Existing Django-generated files remain for a later scoped cleanup ticket.
 - Sprint 3 authentication depends on the TIP-109 users model, migrations, and ERD; authentication fields and endpoints remain future work.
 - Sprint 3 refinement previously proposed 27h versus 20h; its document was subsequently removed, and capacity approval or splitting remains unresolved.

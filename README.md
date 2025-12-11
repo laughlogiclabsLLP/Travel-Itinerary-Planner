@@ -105,7 +105,8 @@ Backend pytest writes an HTML coverage report to `backend/htmlcov/` and enforces
 | TIP-106 — Setup and contributing documentation | Complete |
 | TIP-107 — Sprint 1 close-out | Merged; Sprint 3 refinement document subsequently removed |
 | TIP-108 — Application architecture | Versioned API, settings, logging, errors, and CORS implemented |
-| TIP-109 — Database and users | SQLite, Alembic, and users schema implemented; feature review pending |
+| TIP-109 — Database and users | SQLite, Alembic, and users schema merged |
+| TIP-110 — ERD guard | Implemented and locally tested; hosted pull-request verification pending |
 
 ## Sprint 1 delivery
 
