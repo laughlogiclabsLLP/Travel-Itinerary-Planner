@@ -93,6 +93,8 @@ npm test
 
 Backend pytest writes an HTML coverage report to `backend/htmlcov/` and enforces a minimum of 80% coverage. Run lint and type checks with `make lint`; create a production frontend bundle with `npm run build`.
 
+The frontend UI kit provides reusable Button, Input, Card, Toast, Spinner, and EmptyState components. Vitest includes render and keyboard-accessibility checks for these components.
+
 Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They use an in-memory SQLite database, override the API session dependency, and roll back each test, including session commits. Migration integration tests use separate temporary files rather than the development database.
 
 ## Project status
