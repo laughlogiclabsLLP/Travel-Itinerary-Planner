@@ -1,15 +1,13 @@
 """Database model and Alembic migration integration tests."""
 
-import os
 import shutil
-import subprocess
-import sys
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 from alembic import command
 from alembic.config import Config
+from alembic.config import main as alembic_main
 from sqlalchemy import create_engine, inspect
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -78,7 +76,9 @@ def test_session_dependency_closes(migrated_database: tuple[str, Config]) -> Non
         assert check.query(User).count() == 0
 
 
-def test_alembic_cli_and_autogenerate_in_isolated_directory(tmp_path: Path) -> None:
+def test_alembic_cli_and_autogenerate_in_isolated_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Exercise documented commands without modifying tracked migrations or the dev database."""
     backend = Path(__file__).resolve().parents[1]
     migrations = tmp_path / "migrations"
@@ -91,28 +91,27 @@ def test_alembic_cli_and_autogenerate_in_isolated_directory(tmp_path: Path) -> N
         f"prepend_sys_path = {backend.as_posix()}\npath_separator = os\n",
         encoding="utf-8",
     )
-    env = os.environ.copy()
-    env["TIP_DATABASE_URL"] = f"sqlite:///{(tmp_path / 'cli.sqlite3').as_posix()}"
+    url = f"sqlite:///{(tmp_path / 'cli.sqlite3').as_posix()}"
+    monkeypatch.setenv("TIP_DATABASE_URL", url)
+    get_settings.cache_clear()
 
-    def run_alembic(*args: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
-            [sys.executable, "-m", "alembic", "-c", str(config), *args],
-            cwd=backend,
-            env=env,
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-
-    run_alembic("upgrade", "head")
-    run_alembic("check")
-    run_alembic("revision", "--autogenerate", "-m", "verify template")
+    # Exercise Alembic's actual CLI parser without repeated process startup.
+    commands = [
+        ["upgrade", "head"],
+        ["check"],
+        ["revision", "--autogenerate", "-m", "verify template"],
+        ["upgrade", "head"],
+        ["downgrade", "base"],
+    ]
+    try:
+        for args in commands:
+            alembic_main(argv=["-c", str(config), *args])
+    finally:
+        get_settings.cache_clear()
     revisions = list((migrations / "versions").glob("*.py"))
     assert len(revisions) == 2
     assert any("verify template" in path.read_text(encoding="utf-8") for path in revisions)
-    run_alembic("upgrade", "head")
-    run_alembic("downgrade", "base")
-    engine = create_engine(env["TIP_DATABASE_URL"])
+    engine = create_engine(url)
     try:
         assert "users" not in inspect(engine).get_table_names()
     finally:
