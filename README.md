@@ -93,6 +93,8 @@ npm test
 
 Backend pytest writes an HTML coverage report to `backend/htmlcov/` and enforces a minimum of 80% coverage. Run lint and type checks with `make lint`; create a production frontend bundle with `npm run build`.
 
+Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They use an in-memory SQLite database, override the API session dependency, and roll back each test, including session commits. Migration integration tests use separate temporary files rather than the development database.
+
 ## Project status
 
 | Ticket | Status |
@@ -107,6 +109,7 @@ Backend pytest writes an HTML coverage report to `backend/htmlcov/` and enforces
 | TIP-108 — Application architecture | Versioned API, settings, logging, errors, and CORS implemented |
 | TIP-109 — Database and users | SQLite, Alembic, and users schema merged |
 | TIP-110 — ERD guard | Implemented and locally tested; hosted pull-request verification pending |
+| TIP-111 — Test foundation | In-memory database fixtures and repository tests implemented; feature review pending |
 
 ## Sprint 1 delivery
 
