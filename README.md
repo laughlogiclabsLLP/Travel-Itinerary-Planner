@@ -34,6 +34,8 @@ npm run dev
 
 Open the Vite URL shown in the terminal. The Home page reports `API: ok` when `http://localhost:8000/api/v1/health` is reachable and `API: unavailable` when the API is stopped. The Vite development server proxies `/api` requests to the backend. Unknown frontend routes show a 404 page.
 
+The frontend uses a shared header, responsive content container, and footer across routes. The journeys panel is a placeholder until trip planning is implemented.
+
 ## Configuration
 
 The API reads the optional repository-root `.env` file and `TIP_`-prefixed environment variables; environment variables take precedence. Copy [.env.example](.env.example) to `.env` to override defaults. Restart the API after changing settings. Never commit secrets.
