@@ -109,6 +109,7 @@ Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They
 | TIP-108 — Application architecture | Versioned API, settings, logging, errors, and CORS implemented |
 | TIP-109 — Database and users | SQLite, Alembic, and users schema merged |
 | TIP-110 — ERD guard | Implemented and locally tested; hosted pull-request verification pending |
+| TIP-111 — Test foundation | In-memory database fixtures and repository tests implemented; feature review pending |
 
 ## Sprint 1 delivery
 
