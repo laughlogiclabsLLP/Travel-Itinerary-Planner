@@ -34,6 +34,8 @@ npm run dev
 
 Open the Vite URL shown in the terminal. The Home page reports `API: ok` when `http://localhost:8000/api/v1/health` is reachable and `API: unavailable` when the API is stopped. The Vite development server proxies `/api` requests to the backend. Unknown frontend routes show a 404 page.
 
+The frontend uses a shared header, responsive content container, and footer across routes. The journeys panel is a placeholder until trip planning is implemented.
+
 ## Configuration
 
 The API reads the optional repository-root `.env` file and `TIP_`-prefixed environment variables; environment variables take precedence. Copy [.env.example](.env.example) to `.env` to override defaults. Restart the API after changing settings. Never commit secrets.
@@ -45,6 +47,9 @@ The API reads the optional repository-root `.env` file and `TIP_`-prefixed envir
 | `TIP_DATABASE_URL` | SQLite database at `backend/itinerary.sqlite3` | SQLAlchemy URL; relative SQLite paths are relative to the process working directory |
 | `TIP_LOG_LEVEL` | `INFO` | Application log level: `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` |
 | `TIP_CORS_ORIGINS` | `["http://localhost:5173","http://127.0.0.1:5173"]` | JSON array of allowed browser origins; specify production origins explicitly |
+| `VITE_API_URL` | `/api` | Public frontend API base URL, including `/api`; configured in `frontend/.env` and embedded at build time |
+
+Vite reads frontend environment files from `frontend/`: copy [frontend/.env.example](frontend/.env.example) to `frontend/.env` to override the proxy default, then restart Vite or rebuild. Values prefixed `VITE_` are public and must never contain secrets. For a cross-origin API, also configure the backend's `TIP_CORS_ORIGINS` to allow the frontend origin.
 
 API routes use the `/api/v1` prefix. Errors return `{"error":{"code":"...","message":"..."}}`; unexpected errors do not expose internal details. Application log records are emitted as JSON. See the [ERD](docs/architecture/erd.md) for the current schema.
 
@@ -93,6 +98,8 @@ npm test
 
 Backend pytest writes an HTML coverage report to `backend/htmlcov/` and enforces a minimum of 80% coverage. Run lint and type checks with `make lint`; create a production frontend bundle with `npm run build`.
 
+The frontend UI kit provides reusable Button, Input, Card, Toast, Spinner, and EmptyState components. Vitest includes render and keyboard-accessibility checks for these components.
+
 Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They use an in-memory SQLite database, override the API session dependency, and roll back each test, including session commits. Migration integration tests use separate temporary files rather than the development database.
 
 ## Project status
@@ -109,7 +116,8 @@ Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They
 | TIP-108 — Application architecture | Versioned API, settings, logging, errors, and CORS implemented |
 | TIP-109 — Database and users | SQLite, Alembic, and users schema merged |
 | TIP-110 — ERD guard | Implemented and locally tested; hosted pull-request verification pending |
-| TIP-111 — Test foundation | In-memory database fixtures and repository tests implemented; feature review pending |
+| TIP-111 — Test foundation | In-memory database fixtures and repository tests merged |
+| TIP-112 — Frontend shell and UI kit | Responsive shell, UI components, and configured API client implemented; feature review pending |
 
 ## Sprint 1 delivery
 

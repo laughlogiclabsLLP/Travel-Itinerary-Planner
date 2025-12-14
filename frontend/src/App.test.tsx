@@ -21,7 +21,11 @@ describe('App', () => {
       </MemoryRouter>,
     )
 
-    await waitFor(() => expect(screen.getByText('API: ok')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(/API: ok/)).toBeInTheDocument())
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
+    expect(screen.getByRole('main')).toBeInTheDocument()
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
   it('shows an error state when the health endpoint is unavailable', async () => {
@@ -33,7 +37,7 @@ describe('App', () => {
       </MemoryRouter>,
     )
 
-    await waitFor(() => expect(screen.getByText('API: unavailable')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(/API: unavailable/)).toBeInTheDocument())
   })
 
   it('renders the not-found page for unknown routes', () => {

@@ -4,7 +4,8 @@ export interface HealthResponse {
 }
 
 export async function getHealth(): Promise<HealthResponse> {
-  const response = await fetch('/api/v1/health')
+  const baseUrl = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '')
+  const response = await fetch(`${baseUrl}/v1/health`)
   if (!response.ok) {
     throw new Error(`Health check failed with status ${response.status}`)
   }
