@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0 — Sprint 2
+
+### Added
+
+- FastAPI configuration, versioned routes, structured error responses, JSON application logging, and configurable CORS.
+- SQLAlchemy and Alembic with a reversible SQLite users migration and [ERD v1](docs/architecture/erd.md).
+- An ERD-change guard in the pull-request backend workflow.
+- Isolated in-memory test fixtures and a user factory.
+- Responsive frontend shell, reusable UI components, and a configurable frontend API base URL.
+
+### Known limitations
+
+- Hosted fail-then-pass verification of the ERD guard and required-check branch protection remain outstanding.
+- Authentication, trip planning, and PostgreSQL are not included.
+
 ## 0.1.0 — Sprint 1 (2025-12-03)
 
 ### Added
