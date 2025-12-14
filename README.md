@@ -47,6 +47,9 @@ The API reads the optional repository-root `.env` file and `TIP_`-prefixed envir
 | `TIP_DATABASE_URL` | SQLite database at `backend/itinerary.sqlite3` | SQLAlchemy URL; relative SQLite paths are relative to the process working directory |
 | `TIP_LOG_LEVEL` | `INFO` | Application log level: `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` |
 | `TIP_CORS_ORIGINS` | `["http://localhost:5173","http://127.0.0.1:5173"]` | JSON array of allowed browser origins; specify production origins explicitly |
+| `VITE_API_URL` | `/api` | Public frontend API base URL, including `/api`; configured in `frontend/.env` and embedded at build time |
+
+Vite reads frontend environment files from `frontend/`: copy [frontend/.env.example](frontend/.env.example) to `frontend/.env` to override the proxy default, then restart Vite or rebuild. Values prefixed `VITE_` are public and must never contain secrets. For a cross-origin API, also configure the backend's `TIP_CORS_ORIGINS` to allow the frontend origin.
 
 API routes use the `/api/v1` prefix. Errors return `{"error":{"code":"...","message":"..."}}`; unexpected errors do not expose internal details. Application log records are emitted as JSON. See the [ERD](docs/architecture/erd.md) for the current schema.
 
