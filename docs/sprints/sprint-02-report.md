@@ -33,3 +33,17 @@ The estimates total 20 hours, matching the Sprint 2 plan. Actual hours were not 
 - The first `users` table and migration were committed together with [ERD v1](../architecture/erd.md); no schema change occurs in TIP-113.
 - README Configuration documents backend and frontend variable names; Database and migrations documents Alembic commands; Testing documents in-memory fixtures; project status records the delivered tickets.
 - [CHANGELOG 0.2.0](../../CHANGELOG.md) summarizes Sprint 2 capabilities and limitations.
+
+## Verification
+
+On 2026-12-27, local Ruff and mypy checks passed, pytest reported **26 passed, 0 failed** with **98.13%** application coverage, frontend ESLint passed, and Vitest reported **12 passed, 0 failed**. Browser verification confirmed the healthy API on both desktop and a 390px mobile viewport with no horizontal overflow; Swagger UI returned HTTP 200 with `status: ok`.
+
+TIP-111 previously recorded a 3.22s full backend run; during this close-out, observed runs varied from 3.90s to 6.80s despite all tests passing. The strict under-five-second timing is therefore not consistently demonstrated on this machine and needs further investigation; tests have not been disabled to meet it.
+
+## Sprint blockers and carry-over
+
+- **TIP-110:** local Git-history checks exercised model-only rejection and ERD-update success, but a hosted test PR showing both states has not been verified. GitHub required-check branch protection is also unverified, so merge blocking is not confirmed.
+- **Test runtime:** the full backend suite can exceed TIP-111's five-second target as noted above; retain this as a performance follow-up.
+- **Authentication and trips:** current users are schema-only and the journeys panel is a placeholder. No login, trip CRUD, or external provider is claimed as delivered.
+- **Tooling:** frontend ESLint currently targets JS/JSX; TypeScript is checked by the production build. Direct GNU Make execution remains unverified on this machine.
+- **Planning:** the prior Sprint 3 refinement document was removed; review Sprint 3 scope and estimates before implementation rather than assuming it is ready.
