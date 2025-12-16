@@ -117,7 +117,8 @@ Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They
 | TIP-109 — Database and users | SQLite, Alembic, and users schema merged |
 | TIP-110 — ERD guard | Implemented and locally tested; hosted pull-request verification pending |
 | TIP-111 — Test foundation | In-memory database fixtures and repository tests merged |
-| TIP-112 — Frontend shell and UI kit | Responsive shell, UI components, and configured API client implemented; feature review pending |
+| TIP-112 — Frontend shell and UI kit | Responsive shell, UI components, and configured API client merged in PR 25 |
+| TIP-113 — Sprint 2 close | Report and changelog prepared; feature review pending |
 
 ## Sprint 1 delivery
 
@@ -126,6 +127,10 @@ Version 0.1.0 closes the starter-app sprint. See [CHANGELOG.md](CHANGELOG.md) fo
 Read the [Sprint 1 report](docs/sprints/sprint-01-report.md) for verification and carry-over. The Sprint 2 users model and migrations are the foundation for future authentication work.
 
 ![Sprint 1 Home with API: ok](docs/sprints/assets/sprint-01-home.png)
+
+## Sprint 2 delivery
+
+The [Sprint 2 report](docs/sprints/sprint-02-report.md) includes screenshots of the responsive Home page and a successful API request, plus validation results and unresolved blockers. [CHANGELOG 0.2.0](CHANGELOG.md) summarizes the release; ERD v1 remains the current schema diagram.
 
 ## Contributing
 
