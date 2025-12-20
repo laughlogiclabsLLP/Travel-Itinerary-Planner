@@ -55,6 +55,10 @@ API routes use the `/api/v1` prefix. Errors return `{"error":{"code":"...","mess
 
 Interactive API documentation is available at `http://localhost:8000/api/v1/docs`, with the OpenAPI specification at `/api/v1/openapi.json`.
 
+## Registration
+
+After applying migrations, `POST /api/v1/auth/register` accepts an `email`, `display_name`, and 12–128 character `password`. The password is stored as an Argon2 hash. New and duplicate submissions receive the same generic 201 message, without returning a hash or account details. Registration does not log the user in; login and account recovery are future work. Rate limiting is planned for TIP-116 before public production exposure.
+
 ## Database and migrations
 
 From the `backend` directory, after installing the development requirements:
