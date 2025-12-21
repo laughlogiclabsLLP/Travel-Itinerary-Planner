@@ -122,7 +122,8 @@ Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They
 | TIP-110 — ERD guard | Implemented and locally tested; hosted pull-request verification pending |
 | TIP-111 — Test foundation | In-memory database fixtures and repository tests merged |
 | TIP-112 — Frontend shell and UI kit | Responsive shell, UI components, and configured API client merged in PR 25 |
-| TIP-113 — Sprint 2 close | Report and changelog prepared; feature review pending |
+| TIP-113 — Sprint 2 close | Report and changelog merged in PR 27 |
+| TIP-114 — Registration | Argon2 registration API implemented; feature review pending |
 
 ## Sprint 1 delivery
 
