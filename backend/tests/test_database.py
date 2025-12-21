@@ -43,7 +43,7 @@ def test_upgrade_user_constraints_and_downgrade(migrated_database: tuple[str, Co
         inspector = inspect(engine)
         assert "users" in inspector.get_table_names()
         assert {column["name"] for column in inspector.get_columns("users")} == {
-            "id", "email", "display_name", "created_at"
+            "id", "email", "display_name", "created_at", "password_hash", "role"
         }
         assert any(
             constraint["column_names"] == ["email"]
@@ -109,7 +109,7 @@ def test_alembic_cli_and_autogenerate_in_isolated_directory(
     finally:
         get_settings.cache_clear()
     revisions = list((migrations / "versions").glob("*.py"))
-    assert len(revisions) == 2
+    assert len(revisions) == 3
     assert any("verify template" in path.read_text(encoding="utf-8") for path in revisions)
     engine = create_engine(url)
     try:

@@ -55,6 +55,10 @@ API routes use the `/api/v1` prefix. Errors return `{"error":{"code":"...","mess
 
 Interactive API documentation is available at `http://localhost:8000/api/v1/docs`, with the OpenAPI specification at `/api/v1/openapi.json`.
 
+## Registration
+
+After applying migrations, `POST /api/v1/auth/register` accepts an `email`, `display_name`, and 12–128 character `password`. The password is stored as an Argon2 hash. New and duplicate submissions receive the same generic 201 message, without returning a hash or account details. Registration does not log the user in; login and account recovery are future work. Rate limiting is planned for TIP-116 before public production exposure.
+
 ## Database and migrations
 
 From the `backend` directory, after installing the development requirements:
@@ -65,7 +69,7 @@ alembic revision --autogenerate -m "describe change"
 alembic downgrade base
 ```
 
-The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. The first migration creates the `users` table; no authentication fields or endpoints are included yet.
+The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. Legacy user rows are retained by the registration migration with a null password hash; they have no password credential until a future recovery flow is implemented.
 
 From the repository root, run `python scripts/check_erd_updated.py` to check the branch against `origin/main`. The guard requires the ERD file to change when a model or migration changes; fetch the base branch first. This checks that the diagram was updated, not that it accurately describes the schema.
 
@@ -118,7 +122,8 @@ Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They
 | TIP-110 — ERD guard | Implemented and locally tested; hosted pull-request verification pending |
 | TIP-111 — Test foundation | In-memory database fixtures and repository tests merged |
 | TIP-112 — Frontend shell and UI kit | Responsive shell, UI components, and configured API client merged in PR 25 |
-| TIP-113 — Sprint 2 close | Report and changelog prepared; feature review pending |
+| TIP-113 — Sprint 2 close | Report and changelog merged in PR 27 |
+| TIP-114 — Registration | Argon2 registration API implemented; feature review pending |
 
 ## Sprint 1 delivery
 
