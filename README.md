@@ -69,7 +69,7 @@ alembic revision --autogenerate -m "describe change"
 alembic downgrade base
 ```
 
-The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. Legacy user rows are retained by the registration migration with a null password hash; they have no password credential until a future recovery flow is implemented.
+The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. Legacy user rows are retained by the registration migration with a null password hash; they have no password credential until a future recovery flow is implemented. Refresh token rotation state is stored in the `refresh_tokens` table.
 
 From the repository root, run `python scripts/check_erd_updated.py` to check the branch against `origin/main`. The guard requires the ERD file to change when a model or migration changes; fetch the base branch first. This checks that the diagram was updated, not that it accurately describes the schema.
 

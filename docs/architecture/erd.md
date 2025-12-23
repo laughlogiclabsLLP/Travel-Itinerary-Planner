@@ -4,6 +4,7 @@ The user table includes registration credentials and roles. Legacy accounts have
 
 ```mermaid
 erDiagram
+    USERS ||--o{ REFRESH_TOKENS : owns
     USERS {
         int id PK
         string email UK
@@ -12,6 +13,14 @@ erDiagram
         string role "user or admin; default user"
         datetime created_at
     }
+    REFRESH_TOKENS {
+        int id PK
+        int user_id FK
+        string token_hash UK
+        string family_id "rotation chain identifier"
+        bigint expires_at "Unix timestamp"
+        boolean revoked
+    }
 ```
 
 | Version | Sprint | Ticket | Change |
@@ -19,3 +28,4 @@ erDiagram
 | v0 | 2 | TIP-108 | Reserve the model package; no persistent entities. |
 | v1 | 2 | TIP-109 | Create users with a unique email and creation timestamp. |
 | v2 | 3 | TIP-114 | Add password hashes and user/admin roles. |
+| v3 | 3 | TIP-115 | Add refresh token families and rotation state. |
