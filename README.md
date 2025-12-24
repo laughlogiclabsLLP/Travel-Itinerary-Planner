@@ -59,11 +59,11 @@ Interactive API documentation is available at `http://localhost:8000/api/v1/docs
 
 ## Registration
 
-After applying migrations, `POST /api/v1/auth/register` accepts an `email`, `display_name`, and 12–128 character `password`. The password is stored as an Argon2 hash. New and duplicate submissions receive the same generic 201 message, without returning a hash or account details. Registration does not log the user in; login and account recovery are future work. Rate limiting is planned for TIP-116 before public production exposure.
+After applying migrations, `POST /api/v1/auth/register` accepts an `email`, `display_name`, and 12–128 character `password`. The password is stored as an Argon2 hash. New and duplicate submissions receive the same generic 201 message, without returning a hash or account details. Registration does not log the user in; account recovery is future work. Rate limiting is planned for TIP-116 before public production exposure.
 
 ## Login and sessions
 
-Set `TIP_JWT_SECRET` privately and run `alembic upgrade head`. `POST /api/v1/auth/login` takes email and password and returns a 15-minute bearer access token; the refresh credential is an HttpOnly, SameSite=Strict cookie scoped to `/api/v1/auth`. `POST /api/v1/auth/refresh` rotates it; reuse of a retired token revokes that refresh family. `POST /api/v1/auth/logout` revokes the family and clears the cookie. Login and refresh return 503 when no sufficiently long signing secret is configured. Use HTTPS and the default secure cookie setting in production; for local HTTP only, set `TIP_REFRESH_COOKIE_SECURE=false`. Configure credentialed CORS origins explicitly. Rate limiting and protected-resource authorization are planned in TIP-116.
+Set `TIP_JWT_SECRET` privately to a high-entropy randomly generated secret and run `alembic upgrade head`. `POST /api/v1/auth/login` takes email and password and returns a 15-minute bearer access token; the refresh credential is an HttpOnly, SameSite=Strict cookie scoped to `/api/v1/auth` with a 30-day lifetime. `POST /api/v1/auth/refresh` rotates it; reuse of a retired token revokes that refresh family. `POST /api/v1/auth/logout` revokes the family and clears the cookie. Login and refresh return 503 when no sufficiently long signing secret is configured. Previously issued access tokens remain valid until expiry; protected-resource validation is planned in TIP-116. Use HTTPS and the default secure cookie setting in production; for local HTTP only, set `TIP_REFRESH_COOKIE_SECURE=false`. SameSite=Strict requires the frontend and API to be same-site; configure credentialed CORS origins explicitly when needed. Rate limiting is planned in TIP-116.
 
 ## Database and migrations
 
@@ -130,6 +130,7 @@ Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They
 | TIP-112 — Frontend shell and UI kit | Responsive shell, UI components, and configured API client merged in PR 25 |
 | TIP-113 — Sprint 2 close | Report and changelog merged in PR 27 |
 | TIP-114 — Registration | Argon2 registration API implemented; feature review pending |
+| TIP-115 — Login and refresh rotation | Implemented; feature review pending |
 
 ## Sprint 1 delivery
 

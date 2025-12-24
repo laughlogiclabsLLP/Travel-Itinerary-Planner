@@ -1,9 +1,9 @@
 # Agent state
 
 Current sprint: 3
-Current ticket: TIP-115
-Last commit date used: 2025-12-21 13:49:03 -0500
-Next free slot: 2025-12-21 16:32:47 -0500 (local schedule)
+Current ticket: TIP-116
+Last commit date used: 2025-12-24 14:22:08 -0500
+Next free slot: 2025-12-24 19:57:46 -0500 (local schedule)
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -18,14 +18,15 @@ Next free slot: 2025-12-21 16:32:47 -0500 (local schedule)
 - TIP-111 — Test foundation (merged in PR 24)
 - TIP-112 — Frontend shell and UI kit (merged in PR 25)
 - TIP-113 — Sprint 2 close (merged in PR 27)
-- TIP-114 — Registration with password hashing (fresh feature branch; review pending)
+- TIP-114 — Registration with password hashing (merged in PR 29)
+- TIP-115 — Login with JWT access and rotating refresh tokens (feature branch ready for review)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
 - TIP-110: guard and local Git-history tests are implemented; verify a hosted PR with a model-only change fails, then passes after the ERD changes. Keep TIP-110 open until verified.
 - TIP-111: full backend suite passed but took 6.80 seconds in one Sprint 2 close-out run; its under-five-second target was not consistent.
 - Existing Django-generated files remain for a later scoped cleanup ticket.
-- Legacy users have no password credential; future login must reject null hashes and provide a safe recovery path.
+- Legacy users have no password credential; login rejects null hashes. A safe recovery path remains future work.
 - Registration needs rate limiting under TIP-116 before public production exposure.
 - Sprint 3 refinement previously proposed 27h versus 20h; its document was subsequently removed, and capacity approval or splitting remains unresolved.
 - Sprint 1 heading budgets 30h but seven 5h tickets sum to 35h. Actual hours for TIP-107 were not independently tracked.
