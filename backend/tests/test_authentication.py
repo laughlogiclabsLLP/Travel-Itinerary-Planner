@@ -97,3 +97,56 @@ def test_missing_secret_fails_closed(client: TestClient, monkeypatch: pytest.Mon
     get_settings.cache_clear()
     assert login(client).status_code == 503
     assert client.post("/api/v1/auth/refresh").status_code == 503
+
+
+def test_logout_revokes_active_family_and_clears_cookie(
+    client: TestClient, db_session: Session
+) -> None:
+    add_user(db_session)
+    assert login(client).status_code == 200
+    raw = client.cookies.get(COOKIE)
+    assert raw
+    response = client.post("/api/v1/auth/logout")
+    assert response.status_code == 204
+    assert response.headers["cache-control"] == "no-store"
+    assert not client.cookies.get(COOKIE)
+    client.cookies.set(COOKIE, raw, path="/api/v1/auth")
+    assert client.post("/api/v1/auth/refresh").status_code == 401
+
+
+def test_replay_does_not_revoke_another_login_family(
+    client: TestClient, db_session: Session
+) -> None:
+    add_user(db_session)
+    assert login(client).status_code == 200
+    first = client.cookies.get(COOKIE)
+    assert first
+    assert client.post("/api/v1/auth/refresh").status_code == 200
+    assert login(client).status_code == 200
+    other_family = client.cookies.get(COOKIE)
+    assert other_family
+    client.cookies.set(COOKIE, first, path="/api/v1/auth")
+    assert client.post("/api/v1/auth/refresh").status_code == 401
+    client.cookies.set(COOKIE, other_family, path="/api/v1/auth")
+    assert client.post("/api/v1/auth/refresh").status_code == 200
+
+
+def test_legacy_user_cannot_log_in_and_secure_cookie_is_default(
+    client: TestClient, db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    user = User(email="person@example.com", display_name="Legacy", password_hash=None)
+    db_session.add(user)
+    db_session.commit()
+    assert login(client).status_code == 401
+    user.password_hash = PasswordHasher().hash(PASSWORD)
+    db_session.commit()
+    monkeypatch.delenv("TIP_REFRESH_COOKIE_SECURE", raising=False)
+    get_settings.cache_clear()
+    response = login(client)
+    assert response.status_code == 200
+    assert "secure" in response.headers["set-cookie"].lower()
+
+
+def test_refresh_without_cookie_and_unknown_logout(client: TestClient) -> None:
+    assert client.post("/api/v1/auth/refresh").status_code == 401
+    assert client.post("/api/v1/auth/logout").status_code == 204
