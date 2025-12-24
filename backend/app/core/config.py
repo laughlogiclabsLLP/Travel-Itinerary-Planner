@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -18,6 +19,8 @@ class Settings(BaseSettings):
 
     app_name: str = "Travel Itinerary Planner"
     app_version: str = "0.1.0"
+    jwt_secret: SecretStr | None = None
+    refresh_cookie_secure: bool = True
     database_url: str = f"sqlite:///{(PROJECT_ROOT / 'backend' / 'itinerary.sqlite3').as_posix()}"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]

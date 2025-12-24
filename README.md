@@ -44,6 +44,8 @@ The API reads the optional repository-root `.env` file and `TIP_`-prefixed envir
 | --- | --- | --- |
 | `TIP_APP_NAME` | `Travel Itinerary Planner` | API title |
 | `TIP_APP_VERSION` | `0.1.0` | API version |
+| `TIP_JWT_SECRET` | unset | Required signing secret of at least 32 characters; set privately before using login or refresh |
+| `TIP_REFRESH_COOKIE_SECURE` | `true` | Require HTTPS for the refresh cookie; set `false` only for local HTTP development |
 | `TIP_DATABASE_URL` | SQLite database at `backend/itinerary.sqlite3` | SQLAlchemy URL; relative SQLite paths are relative to the process working directory |
 | `TIP_LOG_LEVEL` | `INFO` | Application log level: `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` |
 | `TIP_CORS_ORIGINS` | `["http://localhost:5173","http://127.0.0.1:5173"]` | JSON array of allowed browser origins; specify production origins explicitly |
@@ -58,6 +60,10 @@ Interactive API documentation is available at `http://localhost:8000/api/v1/docs
 ## Registration
 
 After applying migrations, `POST /api/v1/auth/register` accepts an `email`, `display_name`, and 12–128 character `password`. The password is stored as an Argon2 hash. New and duplicate submissions receive the same generic 201 message, without returning a hash or account details. Registration does not log the user in; login and account recovery are future work. Rate limiting is planned for TIP-116 before public production exposure.
+
+## Login and sessions
+
+Set `TIP_JWT_SECRET` privately and run `alembic upgrade head`. `POST /api/v1/auth/login` takes email and password and returns a 15-minute bearer access token; the refresh credential is an HttpOnly, SameSite=Strict cookie scoped to `/api/v1/auth`. `POST /api/v1/auth/refresh` rotates it; reuse of a retired token revokes that refresh family. `POST /api/v1/auth/logout` revokes the family and clears the cookie. Login and refresh return 503 when no sufficiently long signing secret is configured. Use HTTPS and the default secure cookie setting in production; for local HTTP only, set `TIP_REFRESH_COOKIE_SECURE=false`. Configure credentialed CORS origins explicitly. Rate limiting and protected-resource authorization are planned in TIP-116.
 
 ## Database and migrations
 
