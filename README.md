@@ -44,6 +44,8 @@ The API reads the optional repository-root `.env` file and `TIP_`-prefixed envir
 | --- | --- | --- |
 | `TIP_APP_NAME` | `Travel Itinerary Planner` | API title |
 | `TIP_APP_VERSION` | `0.1.0` | API version |
+| `TIP_JWT_SECRET` | unset | Required signing secret of at least 32 characters; set privately before using login or refresh |
+| `TIP_REFRESH_COOKIE_SECURE` | `true` | Require HTTPS for the refresh cookie; set `false` only for local HTTP development |
 | `TIP_DATABASE_URL` | SQLite database at `backend/itinerary.sqlite3` | SQLAlchemy URL; relative SQLite paths are relative to the process working directory |
 | `TIP_LOG_LEVEL` | `INFO` | Application log level: `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` |
 | `TIP_CORS_ORIGINS` | `["http://localhost:5173","http://127.0.0.1:5173"]` | JSON array of allowed browser origins; specify production origins explicitly |
@@ -57,7 +59,11 @@ Interactive API documentation is available at `http://localhost:8000/api/v1/docs
 
 ## Registration
 
-After applying migrations, `POST /api/v1/auth/register` accepts an `email`, `display_name`, and 12–128 character `password`. The password is stored as an Argon2 hash. New and duplicate submissions receive the same generic 201 message, without returning a hash or account details. Registration does not log the user in; login and account recovery are future work. Rate limiting is planned for TIP-116 before public production exposure.
+After applying migrations, `POST /api/v1/auth/register` accepts an `email`, `display_name`, and 12–128 character `password`. The password is stored as an Argon2 hash. New and duplicate submissions receive the same generic 201 message, without returning a hash or account details. Registration does not log the user in; account recovery is future work. Rate limiting is planned for TIP-116 before public production exposure.
+
+## Login and sessions
+
+Set `TIP_JWT_SECRET` privately to a high-entropy randomly generated secret and run `alembic upgrade head`. `POST /api/v1/auth/login` takes email and password and returns a 15-minute bearer access token; the refresh credential is an HttpOnly, SameSite=Strict cookie scoped to `/api/v1/auth` with a 30-day lifetime. `POST /api/v1/auth/refresh` rotates it; reuse of a retired token revokes that refresh family. `POST /api/v1/auth/logout` revokes the family and clears the cookie. Login and refresh return 503 when no sufficiently long signing secret is configured. Previously issued access tokens remain valid until expiry; protected-resource validation is planned in TIP-116. Use HTTPS and the default secure cookie setting in production; for local HTTP only, set `TIP_REFRESH_COOKIE_SECURE=false`. SameSite=Strict requires the frontend and API to be same-site; configure credentialed CORS origins explicitly when needed. Rate limiting is planned in TIP-116.
 
 ## Database and migrations
 
@@ -69,7 +75,7 @@ alembic revision --autogenerate -m "describe change"
 alembic downgrade base
 ```
 
-The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. Legacy user rows are retained by the registration migration with a null password hash; they have no password credential until a future recovery flow is implemented.
+The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. Legacy user rows are retained by the registration migration with a null password hash; they have no password credential until a future recovery flow is implemented. Refresh token rotation state is stored in the `refresh_tokens` table.
 
 From the repository root, run `python scripts/check_erd_updated.py` to check the branch against `origin/main`. The guard requires the ERD file to change when a model or migration changes; fetch the base branch first. This checks that the diagram was updated, not that it accurately describes the schema.
 
@@ -124,6 +130,7 @@ Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They
 | TIP-112 — Frontend shell and UI kit | Responsive shell, UI components, and configured API client merged in PR 25 |
 | TIP-113 — Sprint 2 close | Report and changelog merged in PR 27 |
 | TIP-114 — Registration | Argon2 registration API implemented; feature review pending |
+| TIP-115 — Login and refresh rotation | Implemented; feature review pending |
 
 ## Sprint 1 delivery
 
