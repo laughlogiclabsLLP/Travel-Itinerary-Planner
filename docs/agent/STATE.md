@@ -1,9 +1,9 @@
 # Agent state
 
 Current sprint: 3
-Current ticket: TIP-116
-Last commit date used: 2025-12-24 14:22:08 -0500
-Next free slot: 2025-12-24 19:57:46 -0500 (local schedule)
+Current ticket: TIP-117
+Last commit date used: 2025-12-29 21:36:21 -0400
+Next free slot: 2025-12-30 20:58:04 -0400 (local schedule)
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -20,6 +20,7 @@ Next free slot: 2025-12-24 19:57:46 -0500 (local schedule)
 - TIP-113 — Sprint 2 close (merged in PR 27)
 - TIP-114 — Registration with password hashing (merged in PR 29)
 - TIP-115 — Login with JWT access and rotating refresh tokens (feature branch ready for review)
+- TIP-116 — Current-user dependency, auth rate limits and security headers (feature branch ready for review)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
@@ -27,7 +28,7 @@ Next free slot: 2025-12-24 19:57:46 -0500 (local schedule)
 - TIP-111: full backend suite passed but took 6.80 seconds in one Sprint 2 close-out run; its under-five-second target was not consistent.
 - Existing Django-generated files remain for a later scoped cleanup ticket.
 - Legacy users have no password credential; login rejects null hashes. A safe recovery path remains future work.
-- Registration needs rate limiting under TIP-116 before public production exposure.
+- Authentication rate limits use per-process memory; multi-worker deployments require shared edge limits.
 - Sprint 3 refinement previously proposed 27h versus 20h; its document was subsequently removed, and capacity approval or splitting remains unresolved.
 - Sprint 1 heading budgets 30h but seven 5h tickets sum to 35h. Actual hours for TIP-107 were not independently tracked.
 - GNU Make targets remain unverified directly; root npm tooling does not satisfy a standalone frontend-package setup.
