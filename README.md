@@ -57,13 +57,13 @@ API routes use the `/api/v1` prefix. Errors return `{"error":{"code":"...","mess
 
 Interactive API documentation is available at `http://localhost:8000/api/v1/docs`, with the OpenAPI specification at `/api/v1/openapi.json`.
 
-## Registration
+## Authenticated account
 
-After applying migrations, `POST /api/v1/auth/register` accepts an `email`, `display_name`, and 12–128 character `password`. The password is stored as an Argon2 hash. New and duplicate submissions receive the same generic 201 message, without returning a hash or account details. Registration does not log the user in; account recovery is future work. Rate limiting is planned for TIP-116 before public production exposure.
+`GET /api/v1/me` requires a bearer access token and returns public user fields. Missing or invalid tokens receive 401; role-protected endpoints return 403 when the user lacks the required role.
 
-## Login and sessions
+Registration accepts an email, display name and password at `POST /api/v1/auth/register`; passwords are stored as Argon2 hashes and duplicate registrations receive the same generic response. Set a private `TIP_JWT_SECRET` of at least 32 characters before using login and refresh. Login issues a 15-minute bearer token and an HttpOnly, SameSite=Strict refresh cookie; refresh rotates the cookie and reuse revokes its family. Logout revokes the family. Use HTTPS and secure cookies in production.
 
-Set `TIP_JWT_SECRET` privately to a high-entropy randomly generated secret and run `alembic upgrade head`. `POST /api/v1/auth/login` takes email and password and returns a 15-minute bearer access token; the refresh credential is an HttpOnly, SameSite=Strict cookie scoped to `/api/v1/auth` with a 30-day lifetime. `POST /api/v1/auth/refresh` rotates it; reuse of a retired token revokes that refresh family. `POST /api/v1/auth/logout` revokes the family and clears the cookie. Login and refresh return 503 when no sufficiently long signing secret is configured. Previously issued access tokens remain valid until expiry; protected-resource validation is planned in TIP-116. Use HTTPS and the default secure cookie setting in production; for local HTTP only, set `TIP_REFRESH_COOKIE_SECURE=false`. SameSite=Strict requires the frontend and API to be same-site; configure credentialed CORS origins explicitly when needed. Rate limiting is planned in TIP-116.
+Authentication routes are limited to five requests per minute per client IP and route, including successful requests. The in-memory limit is per process; deployments with multiple workers need shared rate limiting at the edge. Responses include security headers, with HSTS on HTTPS responses.
 
 ## Database and migrations
 
@@ -75,7 +75,7 @@ alembic revision --autogenerate -m "describe change"
 alembic downgrade base
 ```
 
-The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. Legacy user rows are retained by the registration migration with a null password hash; they have no password credential until a future recovery flow is implemented. Refresh token rotation state is stored in the `refresh_tokens` table.
+The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. Legacy user rows have no password credential until a future recovery flow is implemented. Refresh token rotation state is stored in the `refresh_tokens` table.
 
 From the repository root, run `python scripts/check_erd_updated.py` to check the branch against `origin/main`. The guard requires the ERD file to change when a model or migration changes; fetch the base branch first. This checks that the diagram was updated, not that it accurately describes the schema.
 
@@ -131,6 +131,7 @@ Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They
 | TIP-113 — Sprint 2 close | Report and changelog merged in PR 27 |
 | TIP-114 — Registration | Argon2 registration API implemented; feature review pending |
 | TIP-115 — Login and refresh rotation | Implemented; feature review pending |
+| TIP-116 — Current user and rate limiting | Implemented; feature review pending |
 
 ## Sprint 1 delivery
 
@@ -143,6 +144,10 @@ Read the [Sprint 1 report](docs/sprints/sprint-01-report.md) for verification an
 ## Sprint 2 delivery
 
 The [Sprint 2 report](docs/sprints/sprint-02-report.md) includes screenshots of the responsive Home page and a successful API request, plus validation results and unresolved blockers. [CHANGELOG 0.2.0](CHANGELOG.md) summarizes the release; ERD v1 remains the current schema diagram.
+
+## Login and sessions
+
+`GET /api/v1/me` requires a bearer access token and returns the current user's public fields. Missing or invalid tokens receive 401; role-protected endpoints return 403 for authenticated users without the required role.
 
 ## Contributing
 

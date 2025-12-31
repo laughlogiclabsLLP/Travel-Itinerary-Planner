@@ -2,13 +2,17 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 
 from app.api.v1.authentication import router as authentication_router
+from app.api.v1.current_user import router as current_user_router
 from app.api.v1.health import router as health_router
 from app.api.v1.registration import router as registration_router
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
+from app.core.middleware import AuthRateLimitMiddleware, SecurityHeadersMiddleware
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -22,6 +26,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         docs_url="/api/v1/docs",
         redoc_url="/api/v1/redoc",
     )
+    application.state.limiter = Limiter(
+        key_func=get_remote_address, default_limits=["5/minute"], headers_enabled=True
+    )
+    application.add_middleware(AuthRateLimitMiddleware)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -29,10 +37,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    application.add_middleware(SecurityHeadersMiddleware)
     register_exception_handlers(application)
     application.include_router(health_router, prefix="/api/v1")
     application.include_router(registration_router, prefix="/api/v1")
     application.include_router(authentication_router, prefix="/api/v1")
+    application.include_router(current_user_router, prefix="/api/v1")
     return application
 
 
