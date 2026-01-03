@@ -53,9 +53,15 @@ The API reads the optional repository-root `.env` file and `TIP_`-prefixed envir
 
 Vite reads frontend environment files from `frontend/`: copy [frontend/.env.example](frontend/.env.example) to `frontend/.env` to override the proxy default, then restart Vite or rebuild. Values prefixed `VITE_` are public and must never contain secrets. For a cross-origin API, also configure the backend's `TIP_CORS_ORIGINS` to allow the frontend origin.
 
+Optional integration variables (all unset by default) are `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `OPENTRIPMAP_API_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `LLM_API_KEY`, `LLM_MODEL`, and `SENTRY_DSN`. Supply values privately through the process environment or root `.env`; process variables take precedence, including blank values.
+
 API routes use the `/api/v1` prefix. Errors return `{"error":{"code":"...","message":"..."}}`; unexpected errors do not expose internal details. Application log records are emitted as JSON. See the [ERD](docs/architecture/erd.md) for the current schema.
 
 Interactive API documentation is available at `http://localhost:8000/api/v1/docs`, with the OpenAPI specification at `/api/v1/openapi.json`.
+
+## Feature flags
+
+`GET /api/v1/config/features` publicly reports each integration's readiness and missing variable names, never their values. Readiness checks only whether configuration is present, not whether credentials are valid. Unconfigured provider calls return 503 with `FEATURE_NOT_CONFIGURED`; future UI controls should remain visible but disabled with a “Not configured yet” tooltip. See the [integration guide](docs/integrations/README.md).
 
 ## Authenticated account
 

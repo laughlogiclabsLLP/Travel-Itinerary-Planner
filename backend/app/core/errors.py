@@ -9,12 +9,24 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app.core.middleware import add_security_headers
+from app.integrations.registry import FeatureNotConfiguredError
 
 logger = logging.getLogger(__name__)
 
 
 def register_exception_handlers(app: FastAPI) -> None:
     """Register HTTP, request-validation, and unexpected error handlers."""
+
+    @app.exception_handler(FeatureNotConfiguredError)
+    async def feature_not_configured(
+        _request: Request, _exc: FeatureNotConfiguredError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error": {"code": "FEATURE_NOT_CONFIGURED", "message": "Feature not configured"}
+            },
+        )
 
     @app.exception_handler(HTTPException)
     async def http_error(_request: Request, exc: HTTPException) -> JSONResponse:

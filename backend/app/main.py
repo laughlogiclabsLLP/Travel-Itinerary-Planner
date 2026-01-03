@@ -7,6 +7,7 @@ from slowapi.util import get_remote_address
 
 from app.api.v1.authentication import router as authentication_router
 from app.api.v1.current_user import router as current_user_router
+from app.api.v1.features import router as features_router
 from app.api.v1.health import router as health_router
 from app.api.v1.registration import router as registration_router
 from app.core.config import Settings, get_settings
@@ -40,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_middleware(SecurityHeadersMiddleware)
     register_exception_handlers(application)
     application.include_router(health_router, prefix="/api/v1")
+    application.include_router(features_router, prefix="/api/v1")
     application.include_router(registration_router, prefix="/api/v1")
     application.include_router(authentication_router, prefix="/api/v1")
     application.include_router(current_user_router, prefix="/api/v1")
