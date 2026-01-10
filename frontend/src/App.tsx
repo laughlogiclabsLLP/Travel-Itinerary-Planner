@@ -6,16 +6,21 @@ import Login from './routes/Login.tsx'
 import Register from './routes/Register.tsx'
 import NotFound from './routes/NotFound.tsx'
 import { AppShell } from './components/AppShell'
+import { ProtectedRoute } from './components/ProtectedRoute'
+import { AuthProvider } from './auth/AuthContext'
+import { FeaturesProvider } from './features/FeaturesContext'
+import Account from './routes/Account'
 
 export default function App() {
   return (
-    <AppShell><Routes>
+    <FeaturesProvider><AuthProvider><AppShell><Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
+      <Route element={<ProtectedRoute />}><Route path="/account" element={<Account />} /></Route>
       <Route path="*" element={<NotFound />} />
-    </Routes></AppShell>
+    </Routes></AppShell></AuthProvider></FeaturesProvider>
   )
 }

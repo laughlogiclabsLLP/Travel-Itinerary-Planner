@@ -71,6 +71,8 @@ Registration accepts an email, display name and password at `POST /api/v1/auth/r
 
 Authentication routes are limited to five requests per minute per client IP and route, including successful requests. The in-memory limit is per process; deployments with multiple workers need shared rate limiting at the edge. Responses include security headers, with HSTS on HTTPS responses.
 
+The frontend provides registration, sign-in and a protected account page. Sign-in keeps the access token in memory and restores the session on reload using the HttpOnly refresh cookie; expired access tokens are refreshed automatically. Signing out revokes the refresh family. If server logout fails, retry the visible error action before closing the session. The refresh operation is coordinated within one tab, not between tabs. The app loads feature availability at startup.
+
 ## Database and migrations
 
 From the `backend` directory, after installing the development requirements:
@@ -138,6 +140,7 @@ Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They
 | TIP-114 — Registration | Argon2 registration API implemented; feature review pending |
 | TIP-115 — Login and refresh rotation | Implemented; feature review pending |
 | TIP-116 — Current user and rate limiting | Implemented; feature review pending |
+| TIP-118 — Authentication screens | Registration, login, session restore and protected account page implemented |
 
 ## Sprint 1 delivery
 
