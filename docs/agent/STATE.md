@@ -1,9 +1,9 @@
 # Agent state
 
 Current sprint: 3
-Current ticket: TIP-117
-Last commit date used: 2025-12-29 21:36:21 -0400
-Next free slot: 2025-12-30 20:58:04 -0400 (local schedule)
+Current ticket: TIP-118
+Last commit date used: 2026-01-08 12:55:33 -0500
+Next free slot: 2026-01-09 19:41:29 -0500 (local schedule)
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -21,6 +21,7 @@ Next free slot: 2025-12-30 20:58:04 -0400 (local schedule)
 - TIP-114 — Registration with password hashing (merged in PR 29)
 - TIP-115 — Login with JWT access and rotating refresh tokens (feature branch ready for review)
 - TIP-116 — Current-user dependency, auth rate limits and security headers (feature branch ready for review)
+- TIP-117 — Feature registry and configuration discovery (feature branch ready for review)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
