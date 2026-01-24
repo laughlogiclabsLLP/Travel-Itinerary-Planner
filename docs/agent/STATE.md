@@ -1,9 +1,9 @@
 # Agent state
 
-Current sprint: 3
-Current ticket: TIP-119
-Last commit date used: 2026-01-12 20:49:18 -0500
-Next free slot: 2026-01-12 22:37:55 -0500 (local schedule)
+Current sprint: 4
+Current ticket: Sprint 4 planning / ticket assignment
+Last commit date used: 2026-01-22 12:42:05 -0400
+Next free slot: 2026-01-24 10:38:14 -0400 (local schedule)
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -23,6 +23,7 @@ Next free slot: 2026-01-12 22:37:55 -0500 (local schedule)
 - TIP-116 — Current-user dependency, auth rate limits and security headers (feature branch ready for review)
 - TIP-117 — Feature registry and configuration discovery (feature branch ready for review)
 - TIP-118 — Authentication screens and protected account (feature branch ready for review)
+- TIP-119 — Sprint 3 close and Sprint 5 planning review (feature branch ready for review)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
@@ -32,6 +33,7 @@ Next free slot: 2026-01-12 22:37:55 -0500 (local schedule)
 - Legacy users have no password credential; login rejects null hashes. A safe recovery path remains future work.
 - Authentication rate limits use per-process memory; multi-worker deployments require shared edge limits.
 - Frontend refresh requests are coordinated per tab, not across tabs; rotating a shared cookie in multiple tabs can revoke the session family.
+- Sprint 5 is described as ready but detailed tickets, IDs and estimates are absent from the current planning source; approve scope before implementation.
 - Sprint 3 refinement previously proposed 27h versus 20h; its document was subsequently removed, and capacity approval or splitting remains unresolved.
 - Sprint 1 heading budgets 30h but seven 5h tickets sum to 35h. Actual hours for TIP-107 were not independently tracked.
 - GNU Make targets remain unverified directly; root npm tooling does not satisfy a standalone frontend-package setup.

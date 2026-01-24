@@ -73,6 +73,21 @@ Authentication routes are limited to five requests per minute per client IP and 
 
 The frontend provides registration, sign-in and a protected account page. Sign-in keeps the access token in memory and restores the session on reload using the HttpOnly refresh cookie; expired access tokens are refreshed automatically. Signing out revokes the refresh family. If server logout fails, retry the visible error action before closing the session. The refresh operation is coordinated within one tab, not between tabs. The app loads feature availability at startup.
 
+## Authentication
+
+1. Apply migrations and configure a private `TIP_JWT_SECRET` of at least 32 characters.
+2. Register with email, display name and password; registration does not sign in automatically.
+3. Sign in to receive a 15-minute bearer token and an HttpOnly refresh cookie.
+4. Send the bearer token to `/api/v1/me`; the frontend keeps it in memory.
+5. Refresh rotates the cookie; a reused refresh token revokes its family.
+6. Logout revokes the family; use HTTPS and secure cookies in production.
+
+For example, after signing in and setting `ACCESS_TOKEN` privately in your shell:
+
+```sh
+curl -H "Authorization: Bearer $ACCESS_TOKEN" http://localhost:8000/api/v1/me
+```
+
 ## Database and migrations
 
 From the `backend` directory, after installing the development requirements:
@@ -153,6 +168,10 @@ Read the [Sprint 1 report](docs/sprints/sprint-01-report.md) for verification an
 ## Sprint 2 delivery
 
 The [Sprint 2 report](docs/sprints/sprint-02-report.md) includes screenshots of the responsive Home page and a successful API request, plus validation results and unresolved blockers. [CHANGELOG 0.2.0](CHANGELOG.md) summarizes the release; ERD v1 remains the current schema diagram.
+
+## Sprint 3 delivery
+
+See the [Sprint 3 report](docs/sprints/sprint-03-report.md) for the sign-in screenshot, verification, limitations, and Sprint 5 planning review.
 
 ## Login and sessions
 

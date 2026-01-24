@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 — Sprint 3
+
+### Added
+
+- Argon2 registration, short-lived bearer tokens and rotating refresh-cookie sessions.
+- Current-user and role dependencies, auth rate limits and security headers.
+- Integration readiness registry and public feature discovery without secret values.
+- Registration and sign-in forms, protected account page, session restore and logout.
+
+### Known limitations
+
+- Refresh rotation is coordinated per tab, not between tabs; concurrent tabs can revoke a token family.
+- Authentication rate limiting is per process; multi-worker deployments need shared edge limits.
+- Legacy users without password credentials need a recovery path. Hosted ERD guard verification and branch protection remain outstanding.
+
 ## 0.2.0 — Sprint 2
 
 ### Added
