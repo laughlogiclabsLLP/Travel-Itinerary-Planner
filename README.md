@@ -100,6 +100,8 @@ alembic downgrade base
 
 The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. Legacy user rows have no password credential until a future recovery flow is implemented. Refresh token rotation state is stored in the `refresh_tokens` table.
 
+The `trips` table stores an owner reference, destination, travel dates, three-character currency code, status (default `draft`), optional cover URL, and creation/update timestamps. Owner and date columns are indexed. SQLAlchemy updates `updated_at` on its generated updates; direct SQL updates must set it explicitly. The application enables SQLite foreign-key enforcement on each engine connection. Trip CRUD and input validation are future work. Downgrading the trips migration deletes trip data.
+
 From the repository root, run `python scripts/check_erd_updated.py` to check the branch against `origin/main`. The guard requires the ERD file to change when a model or migration changes; fetch the base branch first. This checks that the diagram was updated, not that it accurately describes the schema.
 
 For pull requests targeting `main`, the backend CI job checks the pull-request head against the fetched `origin/main` merge base. A missing or deleted ERD fails the job when schema files change. Require the `Backend checks` status in GitHub branch protection to prevent merging a failing check.

@@ -2,9 +2,12 @@
 
 from collections.abc import Iterator
 from functools import lru_cache
+from sqlite3 import Connection as SQLiteConnection
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, event
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
+from sqlalchemy.pool import ConnectionPoolEntry
 
 from app.core.config import get_settings
 
@@ -13,8 +16,23 @@ from app.core.config import get_settings
 def get_engine() -> Engine:
     """Create the configured engine lazily, once per process."""
     url = get_settings().database_url
-    options = {"check_same_thread": False} if url.startswith("sqlite:") else {}
-    return create_engine(url, connect_args=options)
+    is_sqlite = make_url(url).get_backend_name() == "sqlite"
+    options = {"check_same_thread": False} if is_sqlite else {}
+    engine = create_engine(url, connect_args=options)
+    if is_sqlite:
+        event.listen(engine, "connect", _enable_sqlite_foreign_keys)
+    return engine
+
+
+def _enable_sqlite_foreign_keys(
+    connection: SQLiteConnection, connection_record: ConnectionPoolEntry
+) -> None:
+    """Enforce foreign keys on every new SQLite DBAPI connection."""
+    cursor = connection.cursor()
+    try:
+        cursor.execute("PRAGMA foreign_keys=ON")
+    finally:
+        cursor.close()
 
 
 def get_session() -> Iterator[Session]:

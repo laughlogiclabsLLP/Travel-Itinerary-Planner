@@ -5,6 +5,7 @@ The user table includes registration credentials and roles. Legacy accounts have
 ```mermaid
 erDiagram
     USERS ||--o{ REFRESH_TOKENS : owns
+    USERS ||--o{ TRIPS : owns
     USERS {
         int id PK
         string email UK
@@ -21,6 +22,19 @@ erDiagram
         bigint expires_at "Unix timestamp"
         boolean revoked
     }
+    TRIPS {
+        int id PK
+        int owner_id FK
+        string title
+        string destination
+        date start_date
+        date end_date
+        string currency "three-character ISO code"
+        string status "default draft"
+        string cover_url "nullable"
+        datetime created_at
+        datetime updated_at
+    }
 ```
 
 | Version | Sprint | Ticket | Change |
@@ -29,3 +43,4 @@ erDiagram
 | v1 | 2 | TIP-109 | Create users with a unique email and creation timestamp. |
 | v2 | 3 | TIP-114 | Add password hashes and user/admin roles. |
 | v3 | 3 | TIP-115 | Add refresh token families and rotation state. |
+| v4 | 4 | TIP-120 | Add trips with owner and date indexes. |
