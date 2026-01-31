@@ -2,19 +2,20 @@
 
 import shutil
 from collections.abc import Iterator
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
 from alembic import command
 from alembic.config import Config
 from alembic.config import main as alembic_main
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.db.session import get_engine, get_session
-from app.models import User
+from app.models import Trip, User
 
 
 @pytest.fixture
@@ -76,6 +77,80 @@ def test_session_dependency_closes(migrated_database: tuple[str, Config]) -> Non
         assert check.query(User).count() == 0
 
 
+def test_trip_schema_and_persistence(migrated_database: tuple[str, Config]) -> None:
+    url, config = migrated_database
+    engine = create_engine(url)
+    try:
+        inspector = inspect(engine)
+        columns = {column["name"]: column for column in inspector.get_columns("trips")}
+        assert set(columns) == {
+            "id", "owner_id", "title", "destination", "start_date", "end_date",
+            "currency", "status", "cover_url", "created_at", "updated_at",
+        }
+        assert columns["cover_url"]["nullable"]
+        assert all(
+            not column["nullable"] for name, column in columns.items() if name != "cover_url"
+        )
+        assert {tuple(index["column_names"]) for index in inspector.get_indexes("trips")} == {
+            ("owner_id",), ("start_date",), ("end_date",),
+        }
+        fk = inspector.get_foreign_keys("trips")
+        assert len(fk) == 1
+        assert fk[0]["constrained_columns"] == ["owner_id"]
+        assert fk[0]["referred_table"] == "users"
+        assert fk[0]["referred_columns"] == ["id"]
+        with Session(engine) as session:
+            session.execute(text("PRAGMA foreign_keys=ON"))
+            user = User(email="traveler@example.test", display_name="Traveler")
+            session.add(user)
+            session.flush()
+            trip = Trip(owner_id=user.id, title="Trip", destination="Paris",
+                        start_date=date(2027, 3, 1), end_date=date(2027, 3, 5), currency="EUR")
+            session.add(trip)
+            session.commit()
+            assert (trip.owner_id, trip.start_date, trip.end_date, trip.currency) == (
+                user.id, date(2027, 3, 1), date(2027, 3, 5), "EUR"
+            )
+            assert trip.status == "draft" and trip.cover_url is None
+            assert trip.created_at is not None and trip.updated_at is not None
+            trip.updated_at = datetime(2000, 1, 1)
+            trip.status = "planned"
+            trip.cover_url = "https://example.test/cover.jpg"
+            session.commit()
+            trip.title = "Updated trip"
+            session.commit()
+            assert trip.updated_at > datetime(2000, 1, 1)
+            assert trip.status == "planned" and trip.cover_url == "https://example.test/cover.jpg"
+            session.add(Trip(owner_id=999999, title="Invalid", destination="Paris",
+                             start_date=date(2027, 3, 1), end_date=date(2027, 3, 5),
+                             currency="EUR", status="planned"))
+            with pytest.raises(IntegrityError):
+                session.commit()
+            session.rollback()
+        command.check(config)
+    finally:
+        engine.dispose()
+
+
+def test_trip_migration_round_trip(migrated_database: tuple[str, Config]) -> None:
+    url, config = migrated_database
+    engine = create_engine(url)
+    try:
+        with engine.begin() as conn:
+            conn.execute(
+                text("INSERT INTO users (email, display_name) VALUES ('keep@test', 'Keep')")
+            )
+        command.downgrade(config, "0003_refresh_tokens")
+        assert "trips" not in inspect(engine).get_table_names()
+        with engine.connect() as conn:
+            assert conn.execute(text("SELECT email FROM users")).scalar_one() == "keep@test"
+        command.upgrade(config, "head")
+        assert "trips" in inspect(engine).get_table_names()
+        command.check(config)
+    finally:
+        engine.dispose()
+
+
 def test_alembic_cli_and_autogenerate_in_isolated_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -109,7 +184,7 @@ def test_alembic_cli_and_autogenerate_in_isolated_directory(
     finally:
         get_settings.cache_clear()
     revisions = list((migrations / "versions").glob("*.py"))
-    assert len(revisions) == 4
+    assert len(revisions) == 5
     assert any("verify template" in path.read_text(encoding="utf-8") for path in revisions)
     engine = create_engine(url)
     try:
