@@ -1,9 +1,9 @@
 # Agent state
 
 Current sprint: 4
-Current ticket: Sprint 4 planning / ticket assignment
-Last commit date used: 2026-01-22 12:42:05 -0400
-Next free slot: 2026-01-24 10:38:14 -0400 (local schedule)
+Current ticket: TIP-121 (after PR-36)
+Last commit date used: 2026-01-30 21:58:40 -0500
+Next free slot: 2026-01-31 09:44:03 -0500 (reserved for PR-36)
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -24,6 +24,7 @@ Next free slot: 2026-01-24 10:38:14 -0400 (local schedule)
 - TIP-117 — Feature registry and configuration discovery (feature branch ready for review)
 - TIP-118 — Authentication screens and protected account (feature branch ready for review)
 - TIP-119 — Sprint 3 close and Sprint 5 planning review (feature branch ready for review)
+- TIP-120 — Trips table and ERD v4 (feature branch ready for review)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
