@@ -100,7 +100,15 @@ alembic downgrade base
 
 The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selects another database for both the application and Alembic. Downgrading to base removes application tables and their data. Review generated migrations before applying them, and update the [ERD](docs/architecture/erd.md) with schema changes. Legacy user rows have no password credential until a future recovery flow is implemented. Refresh token rotation state is stored in the `refresh_tokens` table.
 
-The `trips` table stores an owner reference, destination, travel dates, three-character currency code, status (default `draft`), optional cover URL, and creation/update timestamps. Owner and date columns are indexed. SQLAlchemy updates `updated_at` on its generated updates; direct SQL updates must set it explicitly. The application enables SQLite foreign-key enforcement on each engine connection. Trip CRUD and input validation are future work. Downgrading the trips migration deletes trip data.
+The `trips` table stores an owner reference, destination, travel dates, three-character currency code, status (default `draft`), optional cover URL, and creation/update timestamps. Owner and date columns are indexed. SQLAlchemy updates `updated_at` on its generated updates; direct SQL updates must set it explicitly. The application enables SQLite foreign-key enforcement on each engine connection. Downgrading the trips migration deletes trip data.
+
+## Trip API
+
+All trip endpoints require a bearer access token. `POST /api/v1/trips` creates a trip (201); `GET /api/v1/trips` lists the caller's trips; `GET`, `PATCH`, and `DELETE /api/v1/trips/{id}` read, partially update, and delete one (204 on deletion). Other users' trips are indistinguishable from missing trips (404), and ownership cannot be supplied or changed.
+
+Create requires `title`, `destination`, `start_date`, `end_date` (ISO dates), and an uppercase three-letter `currency`. `status` defaults to `draft` and is a nonempty string of up to 32 characters; `cover_url` is optional and may be cleared with null. End dates must not precede start dates, including after a partial update. Invalid inputs return 422.
+
+The list accepts `limit` (1–100, default 20), `offset` (default 0), `sort` (`start_date`, `end_date`, `title`, or `created_at`; default `start_date`), `order` (`asc` or `desc`, default `asc`), and an exact `status` filter. Ties are ordered by ID ascending. The response has `items`, `total` (matching trips before pagination), `limit`, and `offset`.
 
 From the repository root, run `python scripts/check_erd_updated.py` to check the branch against `origin/main`. The guard requires the ERD file to change when a model or migration changes; fetch the base branch first. This checks that the diagram was updated, not that it accurately describes the schema.
 
