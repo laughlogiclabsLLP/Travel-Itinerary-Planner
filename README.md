@@ -34,7 +34,7 @@ npm run dev
 
 Open the Vite URL shown in the terminal. The Home page reports `API: ok` when `http://localhost:8000/api/v1/health` is reachable and `API: unavailable` when the API is stopped. The Vite development server proxies `/api` requests to the backend. Unknown frontend routes show a 404 page.
 
-The frontend uses a shared header, responsive content container, and footer across routes. The journeys panel is a placeholder until trip planning is implemented.
+The frontend uses a shared header, responsive content container, and footer across routes. Sign in to view the journeys dashboard on Home.
 
 ## Configuration
 
@@ -109,6 +109,10 @@ All trip endpoints require a bearer access token. `POST /api/v1/trips` creates a
 Create requires `title`, `destination`, `start_date`, `end_date` (ISO dates), and an uppercase three-letter `currency`. `status` defaults to `draft` and is a nonempty string of up to 32 characters; `cover_url` is optional and may be cleared with null. End dates must not precede start dates, including after a partial update. Invalid inputs return 422.
 
 The list accepts `limit` (1–100, default 20), `offset` (default 0), `sort` (`start_date`, `end_date`, `title`, or `created_at`; default `start_date`), `order` (`asc` or `desc`, default `asc`), and an exact `status` filter. Ties are ordered by ID ascending. The response has `items`, `total` (matching trips before pagination), `limit`, and `offset`.
+
+## Using the dashboard
+
+Sign in to see your trips on Home. The dashboard loads pages of your authenticated trip list and groups `draft` trips under Draft regardless of dates. Other statuses appear under Past when their end date is before today, or Upcoming otherwise (including trips in progress). Dates and countdowns use your local calendar date. Use the tabs, including arrow keys, Home and End, to explore each group; loading, empty and retry states indicate when trips are unavailable. Pagination is not a snapshot: trips added, removed, or reordered while pages load can be missed; repeated trips are shown once. Creating and editing trips in the frontend is not yet available.
 
 From the repository root, run `python scripts/check_erd_updated.py` to check the branch against `origin/main`. The guard requires the ERD file to change when a model or migration changes; fetch the base branch first. This checks that the diagram was updated, not that it accurately describes the schema.
 
