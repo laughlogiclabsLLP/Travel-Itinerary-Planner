@@ -10,6 +10,7 @@ from app.api.v1.current_user import router as current_user_router
 from app.api.v1.features import router as features_router
 from app.api.v1.health import router as health_router
 from app.api.v1.registration import router as registration_router
+from app.api.v1.trips import router as trips_router
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
@@ -45,6 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(registration_router, prefix="/api/v1")
     application.include_router(authentication_router, prefix="/api/v1")
     application.include_router(current_user_router, prefix="/api/v1")
+    application.include_router(trips_router, prefix="/api/v1")
     return application
 
 
