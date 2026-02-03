@@ -35,7 +35,27 @@ export function Dashboard({ userId }: { userId: number }) {
   const [trips, setTrips] = useState<Trip[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
+  const [today, setToday] = useState(todayDate)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    function refreshDate() {
+      clearTimeout(timer)
+      setToday(todayDate())
+      const now = new Date()
+      const midnight = new Date(now)
+      midnight.setHours(24, 0, 0, 0)
+      timer = setTimeout(refreshDate, midnight.getTime() - now.getTime())
+    }
+    refreshDate()
+    window.addEventListener('focus', refreshDate)
+    document.addEventListener('visibilitychange', refreshDate)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('focus', refreshDate)
+      document.removeEventListener('visibilitychange', refreshDate)
+    }
+  }, [])
   useEffect(() => {
     const controller = new AbortController()
     setStatus('loading')
@@ -48,7 +68,6 @@ export function Dashboard({ userId }: { userId: number }) {
     return () => controller.abort()
   }, [userId, attempt])
 
-  const today = todayDate()
   const visible = trips.filter((trip) => group(trip, today) === tab)
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let next = index

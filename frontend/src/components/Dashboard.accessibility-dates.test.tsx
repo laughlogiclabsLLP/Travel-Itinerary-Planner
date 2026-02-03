@@ -20,6 +20,44 @@ afterEach(() => {
 })
 
 describe('Dashboard navigation and calendar boundaries', () => {
+  it('updates countdowns and categories at local midnight without refetching', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 0, 1, 23, 59, 59))
+    load.mockResolvedValue([
+      trip(1, 'Ending today', '2026-01-01', '2026-01-01'),
+      trip(2, 'Starting tomorrow', '2026-01-02', '2026-01-02'),
+      trip(3, 'Later trip', '2026-01-03', '2026-01-03'),
+    ])
+    const { unmount } = render(<Dashboard userId={1} />)
+    await act(async () => {})
+    expect(screen.getByText('1 day to go')).toBeInTheDocument()
+    expect(screen.getByText('2 days to go')).toBeInTheDocument()
+    await act(async () => { vi.advanceTimersByTime(1000) })
+    expect(screen.queryByText('Ending today')).not.toBeInTheDocument()
+    expect(screen.getByText('Starts today')).toBeInTheDocument()
+    expect(screen.getByText('1 day to go')).toBeInTheDocument()
+    await act(async () => { screen.getByRole('tab', { name: 'Past' }).click() })
+    expect(screen.getByText('Ending today')).toBeInTheDocument()
+    expect(load).toHaveBeenCalledTimes(1)
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('refreshes and reschedules after a suspended page regains focus', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 0, 1, 12))
+    load.mockResolvedValue([trip(1, 'Trip', '2026-01-03', '2026-01-03')])
+    render(<Dashboard userId={1} />)
+    await act(async () => {})
+    expect(screen.getByText('2 days to go')).toBeInTheDocument()
+    vi.setSystemTime(new Date(2026, 0, 2, 23, 59, 59))
+    await act(async () => { window.dispatchEvent(new Event('focus')) })
+    expect(screen.getByText('1 day to go')).toBeInTheDocument()
+    await act(async () => { vi.advanceTimersByTime(1000) })
+    expect(screen.getByText('Starts today')).toBeInTheDocument()
+    expect(load).toHaveBeenCalledTimes(1)
+  })
+
   it('uses roving tab stops and associates each selected tab with its visible panel', async () => {
     load.mockResolvedValue([])
     const user = userEvent.setup()
