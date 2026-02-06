@@ -10,6 +10,17 @@ export interface User {
   role: string
 }
 export type Features = Record<string, { enabled: boolean; reason: string | null }>
+export interface Trip {
+  id: number
+  title: string
+  destination: string
+  start_date: string
+  end_date: string
+  currency: string
+  status: string
+  cover_url: string | null
+}
+interface TripPage { items: Trip[]; total: number; offset: number; limit: number }
 type TokenResponse = { access_token: string }
 export class ApiError extends Error {
   constructor(public status: number) { super(`Request failed with status ${status}`) }
@@ -98,6 +109,18 @@ export async function logoutRequest() {
 }
 export const getCurrentUser = () => apiRequest<User>('/me')
 export const getFeatures = () => publicRequest<Features>('/config/features')
+
+export async function getAllTrips(signal?: AbortSignal): Promise<Trip[]> {
+  const trips = new Map<number, Trip>()
+  let offset = 0
+  while (true) {
+    const page = await apiRequest<TripPage>(`/trips?limit=100&offset=${offset}`, { signal })
+    for (const trip of page.items) trips.set(trip.id, trip)
+    offset += page.items.length
+    if (offset >= page.total) return [...trips.values()]
+    if (page.items.length === 0) throw new Error('Trip pagination did not advance')
+  }
+}
 
 export async function getHealth(): Promise<HealthResponse> {
   const baseUrl = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '')

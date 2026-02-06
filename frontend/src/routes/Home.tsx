@@ -3,9 +3,13 @@ import { getHealth } from '../lib/api'
 import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { Spinner } from '../components/ui/Spinner'
+import { useAuth } from '../auth/AuthContext'
+import { Dashboard } from '../components/Dashboard'
+import { Link } from 'react-router-dom'
 
 export default function Home() {
   const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading')
+  const { user, loading } = useAuth()
 
   useEffect(() => {
     getHealth()
@@ -25,10 +29,10 @@ export default function Home() {
           <p className="mt-5 max-w-lg text-base leading-7 text-slate-300">Bring your travel ideas together, one thoughtful day at a time. Your next adventure starts with a little inspiration.</p>
         </div>
       </section>
-      <div className="grid gap-6 md:grid-cols-[1fr_19rem]">
+      {user ? <Dashboard userId={user.id} /> : <div className="grid gap-6 md:grid-cols-[1fr_19rem]">
         <section aria-labelledby="trips-title">
           <div className="mb-5"><p className="text-xs font-bold uppercase tracking-[0.2em] text-ocean">Your space</p><h2 id="trips-title" className="mt-2 text-2xl font-semibold tracking-tight">Your journeys</h2><p className="mt-1 text-sm text-slate-600">A calm place for all the places you want to go.</p></div>
-          <EmptyState title="Your itinerary starts here" description="Trip planning is coming soon. This space will be ready when your next destination calls." />
+          {loading ? <Spinner label="Restoring session" /> : <EmptyState title="Your itinerary starts here" description="Sign in to see your journeys." action={<Link to="/login" className="font-semibold text-ocean underline">Sign in</Link>} />}
         </section>
         <Card aria-labelledby="status-title" className="self-start">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-ocean">Connection</p>
@@ -40,7 +44,7 @@ export default function Home() {
             {status === 'error' && <span className="text-red-700">● API: unavailable</span>}
           </div>
         </Card>
-      </div>
+      </div>}
     </div>
   )
 }
