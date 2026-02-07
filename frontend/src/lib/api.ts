@@ -21,6 +21,7 @@ export interface Trip {
   cover_url: string | null
 }
 interface TripPage { items: Trip[]; total: number; offset: number; limit: number }
+export type TripInput = Omit<Trip, 'id'>
 type TokenResponse = { access_token: string }
 export class ApiError extends Error {
   constructor(public status: number) { super(`Request failed with status ${status}`) }
@@ -110,11 +111,21 @@ export async function logoutRequest() {
 export const getCurrentUser = () => apiRequest<User>('/me')
 export const getFeatures = () => publicRequest<Features>('/config/features')
 
+export function saveTrip(data: TripInput, id?: number): Promise<Trip> {
+  return apiRequest<Trip>(id === undefined ? '/trips' : `/trips/${id}`, {
+    method: id === undefined ? 'POST' : 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+}
+
 export async function getAllTrips(signal?: AbortSignal): Promise<Trip[]> {
+  const sessionGeneration = generation
   const trips = new Map<number, Trip>()
   let offset = 0
   while (true) {
     const page = await apiRequest<TripPage>(`/trips?limit=100&offset=${offset}`, { signal })
+    if (sessionGeneration !== generation) throw new Error('Session changed')
     for (const trip of page.items) trips.set(trip.id, trip)
     offset += page.items.length
     if (offset >= page.total) return [...trips.values()]
