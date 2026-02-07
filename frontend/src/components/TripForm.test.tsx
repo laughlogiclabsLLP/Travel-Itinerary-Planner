@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Dashboard } from './Dashboard'
+import { TripForm } from './TripForm'
 import { getAllTrips, saveTrip } from '../lib/api'
 import type { Trip } from '../lib/api'
 
@@ -12,6 +13,42 @@ const trip: Trip = { id: 1, title: 'Original', destination: 'Paris', start_date:
 afterEach(() => { cleanup(); vi.resetAllMocks() })
 
 describe('Trip form', () => {
+  it('provides a navigable error summary and clears corrected field errors', async () => {
+    const user = userEvent.setup()
+    render(<TripForm trip={null} saving={false} error={null} onSave={vi.fn()} onCancel={vi.fn()} />)
+    expect(screen.getByLabelText('Status')).toHaveAccessibleDescription('Use draft to keep this trip in Draft.')
+    await user.click(screen.getByRole('button', { name: 'Save trip' }))
+    const summary = screen.getByRole('alert')
+    expect(await screen.findByRole('link', { name: /Trip title: Enter 1 to 255 characters/ })).toBeInTheDocument()
+    await vi.waitFor(() => expect(summary).toHaveFocus())
+    await user.click(within(summary).getByRole('link', { name: /Trip title:/ }))
+    expect(screen.getByLabelText('Trip title')).toHaveFocus()
+    await user.type(screen.getByLabelText('Trip title'), 'Journey')
+    expect(screen.getByLabelText('Trip title')).toHaveAttribute('aria-invalid', 'false')
+    expect(within(summary).queryByRole('link', { name: /Trip title:/ })).not.toBeInTheDocument()
+  })
+
+  it('matches API character limits, including Unicode and optional cover values', async () => {
+    const onSave = vi.fn()
+    const user = userEvent.setup()
+    render(<TripForm trip={null} saving={false} error={null} onSave={onSave} onCancel={vi.fn()} />)
+    fireEvent.change(screen.getByLabelText('Trip title'), { target: { value: '😀'.repeat(255) } })
+    fireEvent.change(screen.getByLabelText('Destination'), { target: { value: 'x'.repeat(255) } })
+    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '2030-01-01' } })
+    fireEvent.change(screen.getByLabelText('End date'), { target: { value: '2030-01-01' } })
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 's'.repeat(33) } })
+    fireEvent.change(screen.getByLabelText('Cover URL (optional)'), { target: { value: 'x'.repeat(2049) } })
+    await user.click(screen.getByRole('button', { name: 'Save trip' }))
+    expect(onSave).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Trip title')).toHaveAttribute('aria-invalid', 'false')
+    expect(screen.getByLabelText('Status')).toHaveAccessibleDescription('Use draft to keep this trip in Draft. Enter 1 to 32 characters.')
+    expect(screen.getByLabelText('Cover URL (optional)')).toHaveAttribute('aria-invalid', 'true')
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 's'.repeat(32) } })
+    fireEvent.change(screen.getByLabelText('Cover URL (optional)'), { target: { value: 'x'.repeat(2048) } })
+    await user.click(screen.getByRole('button', { name: 'Save trip' }))
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ title: '😀'.repeat(255), status: 's'.repeat(32), cover_url: 'x'.repeat(2048) }))
+  })
+
   it('validates required fields, date order and currency without sending a request', async () => {
     load.mockResolvedValue([])
     render(<Dashboard userId={1} />)
