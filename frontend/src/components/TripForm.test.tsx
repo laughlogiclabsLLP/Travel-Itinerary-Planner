@@ -13,6 +13,62 @@ const trip: Trip = { id: 1, title: 'Original', destination: 'Paris', start_date:
 afterEach(() => { cleanup(); vi.resetAllMocks() })
 
 describe('Trip form', () => {
+  it('returns keyboard focus to the invoking edit control on cancel', async () => {
+    load.mockResolvedValue([trip])
+    const user = userEvent.setup()
+    render(<Dashboard userId={1} />)
+    const edit = await screen.findByRole('button', { name: 'Edit Original' })
+    edit.focus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('heading', { name: 'Edit trip' })).toHaveFocus()
+    screen.getByRole('button', { name: 'Cancel' }).focus()
+    await user.keyboard('{Enter}')
+    expect(edit).toHaveFocus()
+  })
+
+  it('restores focus to the updated edit control after a successful save and category move', async () => {
+    load.mockResolvedValue([trip])
+    save.mockResolvedValue({ ...trip, title: 'Updated', status: 'draft' })
+    const user = userEvent.setup()
+    render(<Dashboard userId={1} />)
+    const edit = await screen.findByRole('button', { name: 'Edit Original' })
+    edit.focus()
+    await user.keyboard('{Enter}')
+    await user.clear(screen.getByLabelText('Trip title'))
+    await user.type(screen.getByLabelText('Trip title'), 'Updated')
+    await user.clear(screen.getByLabelText('Status'))
+    await user.type(screen.getByLabelText('Status'), 'draft')
+    screen.getByRole('button', { name: 'Save trip' }).focus()
+    await user.keyboard('{Enter}')
+    const updatedEdit = await screen.findByRole('button', { name: 'Edit Updated' })
+    expect(updatedEdit).not.toBe(edit)
+    expect(updatedEdit).toHaveFocus()
+  })
+
+  it('focuses the selected category if the edited card is no longer visible', async () => {
+    load.mockResolvedValue([trip])
+    let resolve!: (value: Trip) => void
+    save.mockReturnValue(new Promise((ok) => { resolve = ok }))
+    const user = userEvent.setup()
+    render(<Dashboard userId={1} />)
+    await user.click(await screen.findByRole('button', { name: 'Edit Original' }))
+    await user.click(screen.getByRole('button', { name: 'Save trip' }))
+    await user.click(screen.getByRole('tab', { name: 'Past' }))
+    await act(async () => resolve(trip))
+    expect(screen.getByRole('tab', { name: 'Past' })).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Edit Original' })).not.toBeInTheDocument()
+  })
+
+  it('returns focus to Create trip when creation is cancelled', async () => {
+    load.mockResolvedValue([])
+    const user = userEvent.setup()
+    render(<Dashboard userId={1} />)
+    const create = await screen.findByRole('button', { name: 'Create trip' })
+    await user.click(create)
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(create).toHaveFocus()
+  })
+
   it('provides a navigable error summary and clears corrected field errors', async () => {
     const user = userEvent.setup()
     render(<TripForm trip={null} saving={false} error={null} onSave={vi.fn()} onCancel={vi.fn()} />)

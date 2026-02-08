@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { getAllTrips, saveTrip } from '../lib/api'
 import type { Trip, TripInput } from '../lib/api'
@@ -43,12 +43,21 @@ function UserDashboard({ userId }: { userId: number }) {
   const [today, setToday] = useState(todayDate)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const createRef = useRef<HTMLButtonElement>(null)
+  const editRefs = useRef(new Map<number, HTMLButtonElement>())
+  const pendingFocus = useRef<number | 'create' | null>(null)
   const activeRequest = useRef(false)
   const requestGeneration = useRef(0)
   const [form, setForm] = useState<Trip | 'create' | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [notice, setNotice] = useState('')
+  useLayoutEffect(() => {
+    if (form !== null || saving || pendingFocus.current === null) return
+    const target = pendingFocus.current
+    pendingFocus.current = null
+    if (target === 'create') createRef.current?.focus()
+    else (editRefs.current.get(target) ?? tabRefs.current[tabs.indexOf(tab)])?.focus()
+  }, [form, saving, tab, trips])
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     function refreshDate() {
@@ -88,9 +97,9 @@ function UserDashboard({ userId }: { userId: number }) {
 
   const visible = trips.filter((trip) => group(trip, today) === tab)
   function closeForm() {
+    pendingFocus.current = form === 'create' ? 'create' : form?.id ?? null
     setForm(null)
     setSaveError(null)
-    requestAnimationFrame(() => createRef.current?.focus())
   }
   async function submitTrip(data: TripInput) {
     if (activeRequest.current || form === null) return
@@ -145,7 +154,7 @@ function UserDashboard({ userId }: { userId: number }) {
       {tab === name && <>
         {status === 'loading' && <div role="status" aria-label="Loading trips"><span className="sr-only">Loading trips</span><div aria-hidden="true" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1, 2, 3].map((n) => <div key={n} className="h-48 animate-pulse rounded-2xl bg-slate-200 motion-reduce:animate-none" />)}</div></div>}
         {status === 'error' && <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-900"><p>We couldn’t load your trips. Please try again.</p><button type="button" onClick={() => setAttempt((value) => value + 1)} className="mt-3 font-semibold underline focus-visible:outline focus-visible:outline-2">Try again</button></div>}
-        {status === 'ready' && (visible.length === 0 ? <EmptyState title={`No ${name.toLowerCase()} trips yet`} description="Your journeys will appear here when they’re available." /> : <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visible.map((trip) => <li key={trip.id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><article><p className="text-xs font-bold uppercase tracking-[0.16em] text-ocean">{countdown(trip, today)}</p><h3 className="mt-4 break-words text-xl font-semibold">{trip.title}</h3><p className="mt-1 break-words text-sm text-slate-600">{trip.destination}</p><p className="mt-5 border-t border-slate-100 pt-4 text-sm text-slate-600"><time dateTime={trip.start_date}>{formatDate(trip.start_date)}</time> – <time dateTime={trip.end_date}>{formatDate(trip.end_date)}</time></p><button type="button" aria-label={`Edit ${trip.title}`} disabled={saving || form !== null} onClick={() => { setNotice(''); setForm(trip) }} className="mt-4 font-semibold text-ocean underline disabled:opacity-50 focus-visible:outline focus-visible:outline-2">Edit trip</button></article></li>)}</ul>)}
+        {status === 'ready' && (visible.length === 0 ? <EmptyState title={`No ${name.toLowerCase()} trips yet`} description="Your journeys will appear here when they’re available." /> : <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{visible.map((trip) => <li key={trip.id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><article><p className="text-xs font-bold uppercase tracking-[0.16em] text-ocean">{countdown(trip, today)}</p><h3 className="mt-4 break-words text-xl font-semibold">{trip.title}</h3><p className="mt-1 break-words text-sm text-slate-600">{trip.destination}</p><p className="mt-5 border-t border-slate-100 pt-4 text-sm text-slate-600"><time dateTime={trip.start_date}>{formatDate(trip.start_date)}</time> – <time dateTime={trip.end_date}>{formatDate(trip.end_date)}</time></p><button ref={(node) => { if (node) editRefs.current.set(trip.id, node); else editRefs.current.delete(trip.id) }} type="button" aria-label={`Edit ${trip.title}`} disabled={saving || form !== null} onClick={() => { setNotice(''); setForm(trip) }} className="mt-4 font-semibold text-ocean underline disabled:opacity-50 focus-visible:outline focus-visible:outline-2">Edit trip</button></article></li>)}</ul>)}
       </>}
     </div>)}
   </section>
