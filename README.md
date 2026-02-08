@@ -110,9 +110,13 @@ Create requires `title`, `destination`, `start_date`, `end_date` (ISO dates), an
 
 The list accepts `limit` (1–100, default 20), `offset` (default 0), `sort` (`start_date`, `end_date`, `title`, or `created_at`; default `start_date`), `order` (`asc` or `desc`, default `asc`), and an exact `status` filter. Ties are ordered by ID ascending. The response has `items`, `total` (matching trips before pagination), `limit`, and `offset`.
 
-## Using the dashboard
+## Using the app
 
-Sign in to see your trips on Home. The dashboard loads pages of your authenticated trip list and groups `draft` trips under Draft regardless of dates. Other statuses appear under Past when their end date is before today, or Upcoming otherwise (including trips in progress). Dates and countdowns use your local calendar date and update at midnight or when you return to the page. Use the tabs, including arrow keys, Home and End, to explore each group; loading, empty and retry states indicate when trips are unavailable. Pagination is not a snapshot: trips added, removed, or reordered while pages load can be missed; repeated trips are shown once. Creating and editing trips in the frontend is not yet available.
+Sign in to see your trips on Home. Select **Create trip** or **Edit trip** on a card, enter the title, destination, date range and currency, then save. New trips default to `draft`; change the status to move them into Upcoming or Past. The currency menu includes an Other option for any uppercase three-letter code. The optional cover URL can be cleared. The dashboard updates while saving and restores the previous card if the request fails; your form entries remain available to retry.
+
+![Create trip form filled with example Kyoto travel details](docs/sprints/assets/trip-form.png)
+
+The dashboard loads pages of your authenticated trip list and groups `draft` trips under Draft regardless of dates. Other statuses appear under Past when their end date is before today, or Upcoming otherwise (including trips in progress). Dates and countdowns use your local calendar date and update at midnight or when you return to the page. Use the tabs, including arrow keys, Home and End, to explore each group; loading, empty and retry states indicate when trips are unavailable. Pagination is not a snapshot: trips added, removed, or reordered while pages load can be missed; repeated trips are shown once.
 
 From the repository root, run `python scripts/check_erd_updated.py` to check the branch against `origin/main`. The guard requires the ERD file to change when a model or migration changes; fetch the base branch first. This checks that the diagram was updated, not that it accurately describes the schema.
 

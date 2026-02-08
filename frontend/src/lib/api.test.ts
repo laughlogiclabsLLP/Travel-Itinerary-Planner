@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { clearSession, getAllTrips, getHealth, loginRequest } from './api'
+import { clearSession, getAllTrips, getHealth, loginRequest, saveTrip } from './api'
 
 afterEach(() => {
   clearSession()
@@ -82,5 +82,39 @@ describe('trip pagination', () => {
     await expect(getAllTrips(controller.signal)).rejects.toMatchObject({ name: 'AbortError' })
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(fetchMock.mock.calls[1][1].signal).toBe(controller.signal)
+  })
+
+  it('does not fetch another page under a different account', async () => {
+    let finishPage!: (value: unknown) => void
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'first' }) })
+      .mockReturnValueOnce(new Promise((resolve) => { finishPage = resolve }))
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'second' }) })
+    vi.stubGlobal('fetch', fetchMock)
+    await loginRequest('first@example.test', 'password')
+    const result = getAllTrips()
+    await loginRequest('second@example.test', 'password')
+    finishPage({ ok: true, json: async () => ({ items: [{ id: 1 }], total: 2 }) })
+    await expect(result).rejects.toThrow('Session changed')
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('trip writes', () => {
+  it('sends authenticated JSON to the create and update endpoints', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'access' }) }).mockResolvedValue({ ok: true, json: async () => ({ id: 7 }) })
+    vi.stubGlobal('fetch', fetchMock)
+    await loginRequest('user@example.test', 'password')
+    const data = { title: 'Trip', destination: 'Rome', start_date: '2030-01-01', end_date: '2030-01-02', currency: 'EUR', status: 'draft', cover_url: null }
+    await saveTrip(data)
+    await saveTrip(data, 7)
+    for (const [index, path, method] of [[1, '/api/v1/trips', 'POST'], [2, '/api/v1/trips/7', 'PATCH']] as const) {
+      const [url, init] = fetchMock.mock.calls[index]
+      expect(url).toBe(path)
+      expect(init.method).toBe(method)
+      expect(init.headers.get('Authorization')).toBe('Bearer access')
+      expect(init.headers.get('Content-Type')).toBe('application/json')
+      expect(JSON.parse(init.body)).toEqual(data)
+    }
   })
 })

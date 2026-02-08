@@ -67,6 +67,8 @@ describe('Dashboard navigation and calendar boundaries', () => {
     const past = screen.getByRole('tab', { name: 'Past' })
     const draft = screen.getByRole('tab', { name: 'Draft' })
     await user.tab()
+    expect(screen.getByRole('button', { name: 'Create trip' })).toHaveFocus()
+    await user.tab()
     expect(upcoming).toHaveFocus()
     expect(past).toHaveAttribute('tabindex', '-1')
     expect(draft).toHaveAttribute('tabindex', '-1')
