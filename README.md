@@ -110,6 +110,15 @@ Create requires `title`, `destination`, `start_date`, `end_date` (ISO dates), an
 
 The list accepts `limit` (1–100, default 20), `offset` (default 0), `sort` (`start_date`, `end_date`, `title`, or `created_at`; default `start_date`), `order` (`asc` or `desc`, default `asc`), and an exact `status` filter. Ties are ordered by ID ascending. The response has `items`, `total` (matching trips before pagination), `limit`, and `offset`.
 
+### Delete a trip through the API
+
+There is no delete button in the dashboard. **Deletion is irreversible:** verify the trip's ID and details before proceeding; there is no confirmation or undo in the API.
+
+1. Apply migrations, configure `TIP_JWT_SECRET` privately, and register an account if needed, as described in [Authentication](#authentication). Open the API documentation at `http://localhost:8000/api/v1/docs` on a trusted device.
+2. Expand `POST /api/v1/auth/login`, select **Try it out**, and submit your account email and password as JSON. Copy `access_token` from the response; it expires after 15 minutes. Keep passwords and tokens private, and do not share screenshots or logs containing them. Use HTTPS outside local development.
+3. Select **Authorize** in the API documentation and enter the token for bearer authentication. Use `GET /api/v1/trips` to find the trip's `id` and verify its details. The list is paginated; adjust `offset` if necessary.
+4. Expand `DELETE /api/v1/trips/{trip_id}`, select **Try it out**, enter the verified ID and execute. A `204` response means deletion succeeded and has no response body. A `401` means authentication is missing or invalid (including an expired token); sign in again. A `404` means the trip is missing or does not belong to your account. An invalid ID returns `422`.
+
 ## Using the app
 
 Sign in to see your trips on Home. Select **Create trip** or **Edit trip** on a card, enter the title, destination, date range and currency, then save. New trips default to `draft`; change the status to move them into Upcoming or Past. The currency menu includes an Other option for any uppercase three-letter code. The optional cover URL can be cleared. The dashboard updates while saving and restores the previous card if the request fails; your form entries remain available to retry.
