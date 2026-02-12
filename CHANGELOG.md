@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0 — Sprint 4
+
+### Added
+
+- Owner-linked trips schema and ERD v4, with owner and date indexes.
+- Authenticated owner-scoped trip CRUD, filtering, sorting, pagination and date validation.
+- Trip dashboard with category tabs, countdowns and loading, empty and retry states.
+- Create/edit trip form with validation and optimistic updates with rollback.
+
+### Known limitations
+
+- Deletion is available through the API, but the dashboard has no delete control.
+- A lost create response can lead to a duplicate on retry; dashboard pagination is not a snapshot.
+- The plan's ERD v3 for trips conflicts with the delivered v4 and its proposed Sprint 5 v4; resolve the next version before the next migration.
+
 ## 0.3.0 — Sprint 3
 
 ### Added

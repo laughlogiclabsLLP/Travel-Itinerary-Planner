@@ -2,7 +2,7 @@
 
 # Travel Itinerary Planner
 
-A travel-planning application with a FastAPI backend and a React frontend. The frontend requests live API health information and provides routed starter pages for future itinerary features.
+A travel-planning application with a FastAPI backend and a React frontend. Signed-in users can create, view and edit trips on a dashboard; trip deletion is currently API-only.
 
 ## Prerequisites
 
@@ -110,6 +110,15 @@ Create requires `title`, `destination`, `start_date`, `end_date` (ISO dates), an
 
 The list accepts `limit` (1–100, default 20), `offset` (default 0), `sort` (`start_date`, `end_date`, `title`, or `created_at`; default `start_date`), `order` (`asc` or `desc`, default `asc`), and an exact `status` filter. Ties are ordered by ID ascending. The response has `items`, `total` (matching trips before pagination), `limit`, and `offset`.
 
+### Delete a trip through the API
+
+There is no delete button in the dashboard. **Deletion is irreversible:** verify the trip's ID and details before proceeding; there is no confirmation or undo in the API.
+
+1. Apply migrations, configure `TIP_JWT_SECRET` privately, and register an account if needed, as described in [Authentication](#authentication). Open the API documentation at `http://localhost:8000/api/v1/docs` on a trusted device.
+2. Expand `POST /api/v1/auth/login`, select **Try it out**, and submit your account email and password as JSON. Copy `access_token` from the response; it expires after 15 minutes. Keep passwords and tokens private, and do not share screenshots or logs containing them. Use HTTPS outside local development.
+3. Select **Authorize** in the API documentation and enter the token for bearer authentication. Use `GET /api/v1/trips` to find the trip's `id` and verify its details. The list is paginated; adjust `offset` if necessary.
+4. Expand `DELETE /api/v1/trips/{trip_id}`, select **Try it out**, enter the verified ID and execute. A `204` response means deletion succeeded and has no response body. A `401` means authentication is missing or invalid (including an expired token); sign in again. A `404` means the trip is missing or does not belong to your account. An invalid ID returns `422`.
+
 ## Using the app
 
 Sign in to see your trips on Home. Select **Create trip** or **Edit trip** on a card, enter the title, destination, date range and currency, then save. New trips default to `draft`; change the status to move them into Upcoming or Past. The currency menu includes an Other option for any uppercase three-letter code. The optional cover URL can be cleared. The dashboard updates while saving and restores the previous card if the request fails; your form entries remain available to retry.
@@ -117,6 +126,8 @@ Sign in to see your trips on Home. Select **Create trip** or **Edit trip** on a 
 ![Create trip form filled with example Kyoto travel details](docs/sprints/assets/trip-form.png)
 
 The dashboard loads pages of your authenticated trip list and groups `draft` trips under Draft regardless of dates. Other statuses appear under Past when their end date is before today, or Upcoming otherwise (including trips in progress). Dates and countdowns use your local calendar date and update at midnight or when you return to the page. Use the tabs, including arrow keys, Home and End, to explore each group; loading, empty and retry states indicate when trips are unavailable. Pagination is not a snapshot: trips added, removed, or reordered while pages load can be missed; repeated trips are shown once.
+
+There is currently no delete control in the dashboard; deletion is available through the authenticated Trip API. A lost create response may leave a trip saved even when the UI rolls back, so retrying can create a duplicate.
 
 From the repository root, run `python scripts/check_erd_updated.py` to check the branch against `origin/main`. The guard requires the ERD file to change when a model or migration changes; fetch the base branch first. This checks that the diagram was updated, not that it accurately describes the schema.
 
@@ -174,6 +185,11 @@ Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They
 | TIP-115 — Login and refresh rotation | Implemented; feature review pending |
 | TIP-116 — Current user and rate limiting | Implemented; feature review pending |
 | TIP-118 — Authentication screens | Registration, login, session restore and protected account page implemented |
+| TIP-120 — Trips schema | Trips migration and ERD v4 delivered; plan's v3 conflicts with existing refresh-token v3 |
+| TIP-121 — Trip CRUD API | Owner-scoped CRUD and list filtering, sorting and pagination delivered |
+| TIP-122 — Trip dashboard | Cards, category tabs, countdowns and loading/empty/error states delivered |
+| TIP-123 — Create/edit trip | Form, validation and optimistic save with rollback delivered; delete UI absent |
+| TIP-124 — Sprint 4 close | Documentation and local demo prepared on feature branch; review and commit pending |
 
 ## Sprint 1 delivery
 
@@ -185,11 +201,15 @@ Read the [Sprint 1 report](docs/sprints/sprint-01-report.md) for verification an
 
 ## Sprint 2 delivery
 
-The [Sprint 2 report](docs/sprints/sprint-02-report.md) includes screenshots of the responsive Home page and a successful API request, plus validation results and unresolved blockers. [CHANGELOG 0.2.0](CHANGELOG.md) summarizes the release; ERD v1 remains the current schema diagram.
+The [Sprint 2 report](docs/sprints/sprint-02-report.md) includes screenshots of the responsive Home page and a successful API request, plus validation results and unresolved blockers. [CHANGELOG 0.2.0](CHANGELOG.md) summarizes that release; the schema has since advanced to ERD v4.
 
 ## Sprint 3 delivery
 
 See the [Sprint 3 report](docs/sprints/sprint-03-report.md) for the sign-in screenshot, verification, limitations, and Sprint 5 planning review.
+
+## Sprint 4 delivery
+
+See the [Sprint 4 report](docs/sprints/sprint-04-report.md) for a local dashboard screenshot, verification, the missing delete UI, and planning/ERD conflicts.
 
 ## Login and sessions
 
