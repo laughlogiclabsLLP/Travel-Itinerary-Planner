@@ -1,9 +1,9 @@
 # Agent state
 
-Current sprint: 4
-Current ticket: TIP-124 (after PR-40)
-Last commit date used: 2026-02-07 22:52:37 -0500
-Next free slot: 2026-02-08 11:16:30 -0500 (reserved for PR-40)
+Current sprint: 5 (planning confirmation pending)
+Current ticket: TIP-125 (scope confirmation pending)
+Last commit date used: 2026-02-11 20:44:52 -0500
+Next free slot: 2026-02-12 12:29:41 -0500 (local schedule)
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -28,6 +28,7 @@ Next free slot: 2026-02-08 11:16:30 -0500 (reserved for PR-40)
 - TIP-121 — Owner-scoped trip CRUD API (feature branch ready for review)
 - TIP-122 — Trip dashboard (feature branch ready for review; browser verification skipped by request)
 - TIP-123 — Create and edit trip form (feature branch ready for review; browser verification skipped by request)
+- TIP-124 — Sprint 4 closeout report, release notes and demo (feature branch ready for review)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
@@ -38,6 +39,8 @@ Next free slot: 2026-02-08 11:16:30 -0500 (reserved for PR-40)
 - Authentication rate limits use per-process memory; multi-worker deployments require shared edge limits.
 - Frontend refresh requests are coordinated per tab, not across tabs; rotating a shared cookie in multiple tabs can revoke the session family.
 - A lost create-trip response may leave the server-side trip saved; retrying could create a duplicate. Consider idempotency or reconciliation.
+- Sprint 4's user-facing delete control remains unimplemented; deletion is API-only.
+- TIP-125 must use the next available ERD version: trips already use v4, despite the plan assigning v4 to Sprint 5.
 - Sprint 5 is described as ready but detailed tickets, IDs and estimates are absent from the current planning source; approve scope before implementation.
 - Sprint 3 refinement previously proposed 27h versus 20h; its document was subsequently removed, and capacity approval or splitting remains unresolved.
 - Sprint 1 heading budgets 30h but seven 5h tickets sum to 35h. Actual hours for TIP-107 were not independently tracked.
