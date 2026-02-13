@@ -102,11 +102,15 @@ The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selec
 
 The `trips` table stores an owner reference, destination, travel dates, three-character currency code, status (default `draft`), optional cover URL, and creation/update timestamps. Owner and date columns are indexed. SQLAlchemy updates `updated_at` on its generated updates; direct SQL updates must set it explicitly. The application enables SQLite foreign-key enforcement on each engine connection. Downgrading the trips migration deletes trip data.
 
+The itinerary migration backfills one `itinerary_days` row per date, inclusive, for existing trips in bounded batches. It rejects legacy trips whose end date precedes their start date before creating tables; correct those records and retry the migration. New trips generate days automatically. Activities belong to a day and store a title, category (`sightseeing`, `food`, `transport`, `accommodation`, or `other`), optional times, notes and integer minor-unit cost in the trip currency, and a position. Downgrading the itinerary migration deletes all days and activities. Activity CRUD and itinerary viewing are not yet available.
+
 ## Trip API
 
 All trip endpoints require a bearer access token. `POST /api/v1/trips` creates a trip (201); `GET /api/v1/trips` lists the caller's trips; `GET`, `PATCH`, and `DELETE /api/v1/trips/{id}` read, partially update, and delete one (204 on deletion). Other users' trips are indistinguishable from missing trips (404), and ownership cannot be supplied or changed.
 
 Create requires `title`, `destination`, `start_date`, `end_date` (ISO dates), and an uppercase three-letter `currency`. `status` defaults to `draft` and is a nonempty string of up to 32 characters; `cover_url` is optional and may be cleared with null. End dates must not precede start dates, including after a partial update. Invalid inputs return 422.
+
+Changing trip dates adds new days and removes empty days outside the new range. If any excluded day contains activities, the entire update is rejected with 409; no dates or activities are changed. Deleting a trip explicitly deletes its itinerary days and activities as well.
 
 The list accepts `limit` (1–100, default 20), `offset` (default 0), `sort` (`start_date`, `end_date`, `title`, or `created_at`; default `start_date`), `order` (`asc` or `desc`, default `asc`), and an exact `status` filter. Ties are ordered by ID ascending. The response has `items`, `total` (matching trips before pagination), `limit`, and `offset`.
 
