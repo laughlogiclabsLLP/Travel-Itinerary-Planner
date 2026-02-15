@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
+from app.api.v1.activities import router as activities_router
 from app.api.v1.authentication import router as authentication_router
 from app.api.v1.current_user import router as current_user_router
 from app.api.v1.features import router as features_router
@@ -47,6 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(authentication_router, prefix="/api/v1")
     application.include_router(current_user_router, prefix="/api/v1")
     application.include_router(trips_router, prefix="/api/v1")
+    application.include_router(activities_router, prefix="/api/v1")
     return application
 
 
