@@ -184,7 +184,7 @@ def test_alembic_cli_and_autogenerate_in_isolated_directory(
     finally:
         get_settings.cache_clear()
     revisions = list((migrations / "versions").glob("*.py"))
-    assert len(revisions) == 5
+    assert len(revisions) == 6
     assert any("verify template" in path.read_text(encoding="utf-8") for path in revisions)
     engine = create_engine(url)
     try:

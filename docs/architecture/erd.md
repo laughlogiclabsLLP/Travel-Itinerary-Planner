@@ -6,6 +6,8 @@ The user table includes registration credentials and roles. Legacy accounts have
 erDiagram
     USERS ||--o{ REFRESH_TOKENS : owns
     USERS ||--o{ TRIPS : owns
+    TRIPS ||--o{ ITINERARY_DAYS : contains
+    ITINERARY_DAYS ||--o{ ACTIVITIES : contains
     USERS {
         int id PK
         string email UK
@@ -35,6 +37,22 @@ erDiagram
         datetime created_at
         datetime updated_at
     }
+    ITINERARY_DAYS {
+        int id PK
+        int trip_id FK "unique with date"
+        date date "unique with trip_id"
+    }
+    ACTIVITIES {
+        int id PK
+        int day_id FK
+        string title
+        string category "sightseeing, food, transport, accommodation, other"
+        time start_time "nullable"
+        time end_time "nullable"
+        text notes "nullable"
+        int cost_minor "nullable; trip currency"
+        int position
+    }
 ```
 
 | Version | Sprint | Ticket | Change |
@@ -44,3 +62,4 @@ erDiagram
 | v2 | 3 | TIP-114 | Add password hashes and user/admin roles. |
 | v3 | 3 | TIP-115 | Add refresh token families and rotation state. |
 | v4 | 4 | TIP-120 | Add trips with owner and date indexes. |
+| v5 | 5 | TIP-125 | Add itinerary days and ordered activities. |
