@@ -102,7 +102,7 @@ The default SQLite file is `backend/itinerary.sqlite3`; `TIP_DATABASE_URL` selec
 
 The `trips` table stores an owner reference, destination, travel dates, three-character currency code, status (default `draft`), optional cover URL, and creation/update timestamps. Owner and date columns are indexed. SQLAlchemy updates `updated_at` on its generated updates; direct SQL updates must set it explicitly. The application enables SQLite foreign-key enforcement on each engine connection. Downgrading the trips migration deletes trip data.
 
-The itinerary migration backfills one `itinerary_days` row per date, inclusive, for existing trips in bounded batches. It rejects legacy trips whose end date precedes their start date before creating tables; correct those records and retry the migration. New trips generate days automatically. Activities belong to a day and store a title, category (`sightseeing`, `food`, `transport`, `accommodation`, or `other`), optional times, notes and integer minor-unit cost in the trip currency, and a position. Downgrading the itinerary migration deletes all days and activities. Activity CRUD and itinerary viewing are not yet available.
+The itinerary migration backfills one `itinerary_days` row per date, inclusive, for existing trips in bounded batches. It rejects legacy trips whose end date precedes their start date before creating tables; correct those records and retry the migration. New trips generate days automatically. Activities belong to a day and store a title, category (`sightseeing`, `food`, `transport`, `accommodation`, or `other`), optional times, notes and integer minor-unit cost in the trip currency, and a position. Downgrading the itinerary migration deletes all days and activities. The itinerary UI is not yet available.
 
 ## Trip API
 
@@ -113,6 +113,14 @@ Create requires `title`, `destination`, `start_date`, `end_date` (ISO dates), an
 Changing trip dates adds new days and removes empty days outside the new range. If any excluded day contains activities, the entire update is rejected with 409; no dates or activities are changed. Deleting a trip explicitly deletes its itinerary days and activities as well.
 
 The list accepts `limit` (1–100, default 20), `offset` (default 0), `sort` (`start_date`, `end_date`, `title`, or `created_at`; default `start_date`), `order` (`asc` or `desc`, default `asc`), and an exact `status` filter. Ties are ordered by ID ascending. The response has `items`, `total` (matching trips before pagination), `limit`, and `offset`.
+
+## Activity API
+
+All routes below are under `/api/v1/trips/{trip_id}`, require a bearer token, and return 404 for another user's or mismatched trip, day, or activity. `GET /days` lists day IDs and dates. `GET /days/{day_id}/activities` lists activities in position order; `POST` to the same path appends an activity (201). `GET`, `PATCH`, and `DELETE /activities/{activity_id}` read, update, and delete an activity (204 on deletion).
+
+Creation requires `title` (1–255 characters) and `category`; optional `start_time`, `end_time`, `notes`, and nonnegative integer `cost_minor` can be null. Times are local, without timezone offsets, and end cannot precede start, including after partial updates. Unknown fields and invalid values return 422. PATCH may also specify a destination `day_id` within the same trip and a zero-based `position` between 0 and the destination's length after removal. Without a position, a move appends; without a move, the current position is retained. Deletion and moves compact positions in affected days.
+
+`PUT /days/{day_id}/activities/order` accepts `{"activity_ids": [3, 1, 2]}`: the list must contain every activity in that day exactly once (or be empty for an empty day). Invalid lists return 422 without changes. Ordering and cross-day moves update all affected positions in a single transaction; writes to the same trip are serialized with a trip lock. Aggregate itinerary retrieval is planned separately.
 
 ### Delete a trip through the API
 
