@@ -120,7 +120,9 @@ All routes below are under `/api/v1/trips/{trip_id}`, require a bearer token, an
 
 Creation requires `title` (1–255 characters) and `category`; optional `start_time`, `end_time`, `notes`, and nonnegative integer `cost_minor` can be null. Times are local, without timezone offsets, and end cannot precede start, including after partial updates. Unknown fields and invalid values return 422. PATCH may also specify a destination `day_id` within the same trip and a zero-based `position` between 0 and the destination's length after removal. Without a position, a move appends; without a move, the current position is retained. Deletion and moves compact positions in affected days.
 
-`PUT /days/{day_id}/activities/order` accepts `{"activity_ids": [3, 1, 2]}`: the list must contain every activity in that day exactly once (or be empty for an empty day). Invalid lists return 422 without changes. Ordering and cross-day moves update all affected positions in a single transaction; writes to the same trip are serialized with a trip lock. Aggregate itinerary retrieval is planned separately.
+`PUT /days/{day_id}/activities/order` accepts `{"activity_ids": [3, 1, 2]}`: the list must contain every activity in that day exactly once (or be empty for an empty day). Invalid lists return 422 without changes. Ordering and cross-day moves update all affected positions in a single transaction; writes to the same trip are serialized with a trip lock.
+
+`GET /api/v1/trips/{trip_id}/itinerary` returns the trip fields with a `days` array ordered by date; each day includes an `activities` array ordered by position, including empty days. It requires a bearer token, returns 404 for missing or other users' trips, and returns 422 for a nonpositive or non-integer trip ID. Trip, days, and activities are fetched in one database query, in addition to authentication's user lookup.
 
 ### Delete a trip through the API
 

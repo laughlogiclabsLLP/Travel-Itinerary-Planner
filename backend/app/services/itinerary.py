@@ -3,9 +3,25 @@
 from datetime import date, timedelta
 
 from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session, joinedload
 
 from app.models.itinerary import ItineraryDay
 from app.models.trip import Trip
+
+
+def get_itinerary(session: Session, owner_id: int, trip_id: int) -> Trip:
+    """Load the owner's complete itinerary in one SQL statement."""
+    statement = (
+        select(Trip)
+        .where(Trip.id == trip_id, Trip.owner_id == owner_id)
+        .options(joinedload(Trip.days).joinedload(ItineraryDay.activities))
+        .execution_options(populate_existing=True)
+    )
+    trip = session.execute(statement).unique().scalar_one_or_none()
+    if trip is None:
+        raise HTTPException(status_code=404)
+    return trip
 
 
 def sync_days(trip: Trip, start: date, end: date) -> None:

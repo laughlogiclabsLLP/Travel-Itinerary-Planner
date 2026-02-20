@@ -2,15 +2,16 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, Path, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.v1.dependencies import get_current_user
 from app.db.session import get_session
 from app.models import User
 from app.models.trip import Trip
+from app.schemas.activity import ItineraryOutput
 from app.schemas.trip import TripCreate, TripOutput, TripPage, TripPatch
-from app.services import trips
+from app.services import itinerary, trips
 
 router = APIRouter(prefix="/trips", tags=["trips"])
 CurrentUser = Annotated[User, Depends(get_current_user)]
@@ -34,6 +35,12 @@ def list_trips(
     items, total = trips.list_trips(session, user.id, limit, offset, sort, order, status_filter)
     return TripPage(items=[TripOutput.model_validate(item) for item in items], total=total,
                     limit=limit, offset=offset)
+
+
+@router.get("/{trip_id}/itinerary", response_model=ItineraryOutput)
+def get_itinerary(trip_id: Annotated[int, Path(gt=0)], user: CurrentUser,
+                  session: Database) -> Trip:
+    return itinerary.get_itinerary(session, user.id, trip_id)
 
 
 @router.get("/{trip_id}", response_model=TripOutput)
