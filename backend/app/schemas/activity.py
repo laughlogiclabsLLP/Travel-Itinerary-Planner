@@ -6,7 +6,7 @@ from typing import Annotated, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.itinerary import ActivityCategory
-from app.schemas.trip import ShortText
+from app.schemas.trip import ShortText, TripOutput
 
 Position = Annotated[int, Field(strict=True, ge=0)]
 Identifier = Annotated[int, Field(strict=True, gt=0)]
@@ -64,6 +64,14 @@ class DayOutput(BaseModel):
     id: int
     trip_id: int
     date: date
+
+
+class ItineraryDayOutput(DayOutput):
+    activities: list[ActivityOutput]
+
+
+class ItineraryOutput(TripOutput):
+    days: list[ItineraryDayOutput]
 
 
 class ReorderActivities(BaseModel):

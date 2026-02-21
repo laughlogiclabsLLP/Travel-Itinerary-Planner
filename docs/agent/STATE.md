@@ -1,9 +1,9 @@
 # Agent state
 
 Current sprint: 5
-Current ticket: TIP-126 (after PR-43)
-Last commit date used: 2026-02-15 12:41:13 -0500
-Next free slot: 2026-02-15 15:27:36 -0500 (reserved for PR-43)
+Current ticket: TIP-128 (next)
+Last commit date used: 2026-02-21 11:58:41 -0500
+Next free slot: 2026-02-21 18:40:15 -0500 (after PR-45 merge slot)
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -30,6 +30,8 @@ Next free slot: 2026-02-15 15:27:36 -0500 (reserved for PR-43)
 - TIP-123 — Create and edit trip form (feature branch ready for review; browser verification skipped by request)
 - TIP-124 — Sprint 4 closeout report, release notes and demo (feature branch ready for review)
 - TIP-125 — Itinerary schema and day generation, ERD v5 (feature branch ready for review)
+- TIP-126 — Activity CRUD (merged in PR 44)
+- TIP-127 — Aggregate itinerary endpoint with query-count and edge-case regression tests (feature branch ready for review)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
