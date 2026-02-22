@@ -1,6 +1,6 @@
 PYTHON ?= python
 
-.PHONY: setup dev-api dev-web test backend-test frontend-test lint
+.PHONY: setup dev-api dev-web test backend-test frontend-test lint seed
 
 setup:
 	$(PYTHON) -m pip install -r backend/requirements-dev.txt
@@ -11,6 +11,9 @@ dev-api:
 
 dev-web:
 	npm run dev
+
+seed:
+	cd backend && $(PYTHON) -m app.seed
 
 test: backend-test frontend-test
 
