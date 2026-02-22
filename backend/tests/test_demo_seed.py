@@ -18,6 +18,14 @@ def test_seed_creates_login_and_five_day_trip(db_session: Session) -> None:
     assert trip is not None
     assert len(trip.days) == 5
     assert [day.date for day in trip.days] == sorted(day.date for day in trip.days)
+    assert [day.activities[0].title for day in trip.days] == [
+        "Explore Gion",
+        "Visit Fushimi Inari",
+        "Lunch at Nishiki Market",
+        "Walk through Arashiyama",
+        "Travel to Kyoto Station",
+    ]
+    assert all(len(day.activities) == 1 and day.activities[0].position == 0 for day in trip.days)
 
 
 def test_existing_email_is_never_overwritten(db_session: Session) -> None:

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.models import Trip, User
+from app.models.itinerary import Activity, ActivityCategory
 from app.services.authentication import authenticate
 from app.services.itinerary import sync_days
 
@@ -48,6 +49,15 @@ def seed_demo(session: Session) -> bool:
         status="draft",
     )
     sync_days(trip, trip.start_date, trip.end_date)
+    activities = (
+        ("Explore Gion", ActivityCategory.SIGHTSEEING),
+        ("Visit Fushimi Inari", ActivityCategory.SIGHTSEEING),
+        ("Lunch at Nishiki Market", ActivityCategory.FOOD),
+        ("Walk through Arashiyama", ActivityCategory.SIGHTSEEING),
+        ("Travel to Kyoto Station", ActivityCategory.TRANSPORT),
+    )
+    for day, (title, category) in zip(trip.days, activities, strict=True):
+        day.activities.append(Activity(title=title, category=category, position=0))
     session.add(trip)
     session.flush()
     return True
