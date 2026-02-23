@@ -53,3 +53,15 @@ def test_seed_refuses_a_database_with_other_users(db_session: Session) -> None:
         seed_demo(db_session)
     assert db_session.scalar(select(func.count()).select_from(User)) == 1
     assert db_session.scalar(select(func.count()).select_from(Trip)) == 0
+
+
+def test_repeat_seed_preserves_user_edits(db_session: Session) -> None:
+    assert seed_demo(db_session)
+    trip = db_session.scalar(select(Trip))
+    assert trip is not None
+    trip.destination = "Osaka"
+    trip.days[0].activities[0].title = "Personal plan"
+    db_session.flush()
+    assert seed_demo(db_session) is False
+    assert trip.destination == "Osaka"
+    assert trip.days[0].activities[0].title == "Personal plan"
