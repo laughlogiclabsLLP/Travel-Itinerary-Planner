@@ -14,13 +14,15 @@ def require_local_demo_database(database_url: str) -> None:
         url = make_url(database_url)
     except ArgumentError as exc:
         raise ValueError("Demo seed requires the default local SQLite database") from exc
-    expected = (PROJECT_ROOT / "backend" / "itinerary.sqlite3").resolve()
+    expected_path = PROJECT_ROOT / "backend" / "itinerary.sqlite3"
+    expected = expected_path.resolve()
     if (
         url.drivername != "sqlite"
         or url.host is not None
         or url.query
         or not url.database
         or url.database == ":memory:"
+        or expected_path.is_symlink()
         or Path(url.database).resolve() != expected
     ):
         raise ValueError("Demo seed requires the default local SQLite database")

@@ -44,3 +44,12 @@ def test_repeat_seed_is_noop(db_session: Session) -> None:
     assert seed_demo(db_session) is False
     assert db_session.scalar(select(func.count()).select_from(User)) == 1
     assert db_session.scalar(select(func.count()).select_from(Trip)) == 1
+
+
+def test_seed_refuses_a_database_with_other_users(db_session: Session) -> None:
+    db_session.add(User(email="person@example.com", display_name="Person"))
+    db_session.flush()
+    with pytest.raises(ValueError, match="no existing users"):
+        seed_demo(db_session)
+    assert db_session.scalar(select(func.count()).select_from(User)) == 1
+    assert db_session.scalar(select(func.count()).select_from(Trip)) == 0

@@ -32,6 +32,9 @@ def seed_demo(session: Session) -> bool:
             return False
         raise ValueError("Demo email is already in use; no data was changed")
 
+    if session.scalar(select(User.id).limit(1)) is not None:
+        raise ValueError("Demo seed requires a database with no existing users")
+
     user = User(
         email=DEMO_EMAIL,
         display_name="Demo Traveler",
