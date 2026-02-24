@@ -1,9 +1,9 @@
 # Agent state
 
 Current sprint: 5
-Current ticket: TIP-128 (next)
-Last commit date used: 2026-02-21 11:58:41 -0500
-Next free slot: 2026-02-21 18:40:15 -0500 (after PR-45 merge slot)
+Current ticket: TIP-128 (implementation and automated tests complete; direct GNU Make verification pending)
+Last commit date used: 2026-02-22 23:09:44 -0500
+Next free slot: 2026-02-24 21:39:08 -0500 (PR-46 merge slot reserved for 2026-02-23 23:02:41 -0500)
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -48,3 +48,4 @@ Next free slot: 2026-02-21 18:40:15 -0500 (after PR-45 merge slot)
 - Sprint 3 refinement previously proposed 27h versus 20h; its document was subsequently removed, and capacity approval or splitting remains unresolved.
 - Sprint 1 heading budgets 30h but seven 5h tickets sum to 35h. Actual hours for TIP-107 were not independently tracked.
 - GNU Make targets remain unverified directly; root npm tooling does not satisfy a standalone frontend-package setup.
+- TIP-128's seed command is covered through its Python entry point and API tests, but direct `make seed` execution still requires GNU Make and an isolated local database.
