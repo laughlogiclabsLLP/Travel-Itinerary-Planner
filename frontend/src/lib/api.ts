@@ -20,6 +20,22 @@ export interface Trip {
   status: string
   cover_url: string | null
 }
+export interface Activity {
+  id: number
+  day_id: number
+  title: string
+  category: 'sightseeing' | 'food' | 'transport' | 'accommodation' | 'other'
+  start_time: string | null
+  end_time: string | null
+  notes: string | null
+  cost_minor: number | null
+  position: number
+}
+export interface ItineraryDay { id: number; trip_id: number; date: string; activities: Activity[] }
+export interface Itinerary extends Trip { days: ItineraryDay[] }
+export function getItinerary(id: number, signal?: AbortSignal): Promise<Itinerary> {
+  return apiRequest<Itinerary>(`/trips/${id}/itinerary`, { signal })
+}
 interface TripPage { items: Trip[]; total: number; offset: number; limit: number }
 export type TripInput = Omit<Trip, 'id'>
 type TokenResponse = { access_token: string }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { clearSession, getAllTrips, getHealth, loginRequest, saveTrip } from './api'
+import { clearSession, getAllTrips, getHealth, getItinerary, loginRequest, saveTrip } from './api'
 
 afterEach(() => {
   clearSession()
@@ -116,5 +116,18 @@ describe('trip writes', () => {
       expect(init.headers.get('Content-Type')).toBe('application/json')
       expect(JSON.parse(init.body)).toEqual(data)
     }
+  })
+})
+
+describe('itinerary API', () => {
+  it('uses the authenticated shared client and forwards cancellation', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'access' }) }).mockResolvedValueOnce({ ok: true, json: async () => ({ id: 7, days: [] }) })
+    vi.stubGlobal('fetch', fetchMock)
+    await loginRequest('user@example.test', 'password')
+    const controller = new AbortController()
+    await expect(getItinerary(7, controller.signal)).resolves.toEqual({ id: 7, days: [] })
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/v1/trips/7/itinerary')
+    expect(fetchMock.mock.calls[1][1].headers.get('Authorization')).toBe('Bearer access')
+    expect(fetchMock.mock.calls[1][1].signal).toBe(controller.signal)
   })
 })
