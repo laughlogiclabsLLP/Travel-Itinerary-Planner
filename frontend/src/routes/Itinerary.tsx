@@ -17,6 +17,12 @@ function dateLabel(date: string) {
   return new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))
 }
 
+function formatCost(minor: number, currency: string) {
+  const formatter = new Intl.NumberFormat(undefined, { style: 'currency', currency })
+  const digits = formatter.resolvedOptions().maximumFractionDigits
+  return formatter.format(minor / 10 ** digits)
+}
+
 function ActivityCard({ activity, currency }: { activity: Activity; currency: string }) {
   const category = categories[activity.category] ?? categories.other
   return <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><article className="flex gap-4">
@@ -24,7 +30,7 @@ function ActivityCard({ activity, currency }: { activity: Activity; currency: st
     <div className="min-w-0"><p className="text-xs font-bold uppercase tracking-wider text-ocean">{category.label}</p><h3 className="mt-1 break-words text-lg font-semibold">{activity.title}</h3>
       {(activity.start_time || activity.end_time) && <p className="mt-2 text-sm text-slate-600">{activity.start_time?.slice(0, 5) ?? 'Start unspecified'}{activity.end_time && ` – ${activity.end_time.slice(0, 5)}`}</p>}
       {activity.notes && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-600">{activity.notes}</p>}
-      {activity.cost_minor !== null && <p className="mt-2 text-sm font-medium">{currency} {(activity.cost_minor / 100).toFixed(2)}</p>}
+      {activity.cost_minor !== null && <p className="mt-2 text-sm font-medium">{formatCost(activity.cost_minor, currency)}</p>}
     </div></article></li>
 }
 

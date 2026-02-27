@@ -38,4 +38,9 @@ describe('read-only itinerary', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('Temple')).toBeInTheDocument()
   })
+  it('formats currency minor units using the currency precision', async () => {
+    load.mockResolvedValue({ ...data, days: [{ ...data.days[0], activities: [{ ...data.days[0].activities[0], cost_minor: 1200 }] }] })
+    show()
+    expect(await screen.findByText(new Intl.NumberFormat(undefined, { style: 'currency', currency: 'JPY' }).format(1200))).toBeInTheDocument()
+  })
 })
