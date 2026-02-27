@@ -20,6 +20,7 @@ function dateLabel(date: string) {
 function formatCost(minor: number, currency: string) {
   const formatter = new Intl.NumberFormat(undefined, { style: 'currency', currency })
   const digits = formatter.resolvedOptions().maximumFractionDigits
+  if (digits === undefined) throw new Error('Currency precision is unavailable')
   return formatter.format(minor / 10 ** digits)
 }
 

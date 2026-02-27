@@ -43,4 +43,25 @@ describe('read-only itinerary', () => {
     show()
     expect(await screen.findByText(new Intl.NumberFormat(undefined, { style: 'currency', currency: 'JPY' }).format(1200))).toBeInTheDocument()
   })
+  it('renders every activity category and supports Home and End navigation', async () => {
+    const categories = ['sightseeing', 'food', 'transport', 'accommodation', 'other'] as const
+    load.mockResolvedValue({ ...data, days: [
+      { ...data.days[0], activities: categories.map((category, index) => ({ ...data.days[0].activities[0], id: 20 + index, title: `Activity ${index}`, category })) },
+      data.days[1],
+    ] })
+    show()
+    for (const label of ['Sightseeing', 'Food', 'Transport', 'Accommodation', 'Other']) {
+      expect(await screen.findByText(label)).toBeInTheDocument()
+    }
+    screen.getByRole('tab', { name: /Day 1/ }).focus()
+    await userEvent.keyboard('{End}')
+    expect(screen.getByRole('tab', { name: /Day 2/ })).toHaveFocus()
+    await userEvent.keyboard('{Home}')
+    expect(screen.getByRole('tab', { name: /Day 1/ })).toHaveFocus()
+  })
+  it('shows an empty state when the itinerary has no days', async () => {
+    load.mockResolvedValue({ ...data, days: [] })
+    show()
+    expect(await screen.findByText('No itinerary days yet.')).toBeInTheDocument()
+  })
 })

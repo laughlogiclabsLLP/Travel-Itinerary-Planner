@@ -104,7 +104,7 @@ The `trips` table stores an owner reference, destination, travel dates, three-ch
 
 For local demonstrations only, apply the migrations above and run `make seed` from the repository root (or `python -m app.seed` from `backend`). Sign in with email `demo@example.com` and password `DemoTravel123!`, after configuring the local authentication settings described above. These are public demo credentials: never use this account on a shared or production system. The command only accepts the default local SQLite database (not a symlink), creates a five-day Kyoto trip with a sample activity each day, and does not overwrite existing data. Initial seeding requires a database with no existing users. Re-running an intact seed does nothing; an existing account with the same email but different credentials causes an error. Back up any existing local data before seeding.
 
-The itinerary migration backfills one `itinerary_days` row per date, inclusive, for existing trips in bounded batches. It rejects legacy trips whose end date precedes their start date before creating tables; correct those records and retry the migration. New trips generate days automatically. Activities belong to a day and store a title, category (`sightseeing`, `food`, `transport`, `accommodation`, or `other`), optional times, notes and integer minor-unit cost in the trip currency, and a position. Downgrading the itinerary migration deletes all days and activities. The itinerary UI is not yet available.
+The itinerary migration backfills one `itinerary_days` row per date, inclusive, for existing trips in bounded batches. It rejects legacy trips whose end date precedes their start date before creating tables; correct those records and retry the migration. New trips generate days automatically. Activities belong to a day and store a title, category (`sightseeing`, `food`, `transport`, `accommodation`, or `other`), optional times, notes and integer minor-unit cost in the trip currency, and a position. Downgrading the itinerary migration deletes all days and activities.
 
 ## Trip API
 
@@ -138,6 +138,8 @@ There is no delete button in the dashboard. **Deletion is irreversible:** verify
 ## Using the app
 
 Sign in to see your trips on Home. Select **Create trip** or **Edit trip** on a card, enter the title, destination, date range and currency, then save. New trips default to `draft`; change the status to move them into Upcoming or Past. The currency menu includes an Other option for any uppercase three-letter code. The optional cover URL can be cleared. The dashboard updates while saving and restores the previous card if the request fails; your form entries remain available to retry.
+
+Select **View itinerary** on a trip card to see its read-only days and activity cards. Day tabs support arrow keys, Home and End; cards show category, time, notes and cost when available. Empty days and loading errors have dedicated states. Editing activities is not yet available in the UI.
 
 ![Create trip form filled with example Kyoto travel details](docs/sprints/assets/trip-form.png)
 

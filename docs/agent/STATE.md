@@ -1,9 +1,9 @@
 # Agent state
 
 Current sprint: 5
-Current ticket: TIP-128 (implementation and automated tests complete; direct GNU Make verification pending)
-Last commit date used: 2026-02-22 23:09:44 -0500
-Next free slot: 2026-02-24 21:39:08 -0500 (PR-46 merge slot reserved for 2026-02-23 23:02:41 -0500)
+Current ticket: TIP-129 (read-only itinerary delivered; PR-47 merge pending)
+Last commit date used: 2026-02-27 18:38:44 -0500
+Next free slot: 2026-02-28 10:17:33 -0500 (PR-47 merge slot reserved for 2026-02-27 21:26:09 -0500)
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -32,6 +32,8 @@ Next free slot: 2026-02-24 21:39:08 -0500 (PR-46 merge slot reserved for 2026-02
 - TIP-125 — Itinerary schema and day generation, ERD v5 (feature branch ready for review)
 - TIP-126 — Activity CRUD (merged in PR 44)
 - TIP-127 — Aggregate itinerary endpoint with query-count and edge-case regression tests (feature branch ready for review)
+- TIP-128 — Demo seed command (merged in PR 46; direct GNU Make verification pending)
+- TIP-129 — Read-only itinerary view with accessible day tabs and activity cards (feature branch ready for merge)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
