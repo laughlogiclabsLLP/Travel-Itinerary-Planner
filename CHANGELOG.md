@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 — Sprint 5
+
+### Added
+
+- Itinerary days, ordered activities and ERD v5, including safe trip date changes.
+- Owner-scoped activity CRUD, transactional ordering and moves, and an aggregate itinerary endpoint.
+- Local demo seed and a read-only itinerary view with day tabs and activity cards.
+
+### Known limitations
+
+- Activity editing and reordering are API-only; PostgreSQL concurrency and direct GNU Make execution remain unverified.
+- Sprint 7 planning is a draft pending review.
+
 ## 0.4.0 — Sprint 4
 
 ### Added

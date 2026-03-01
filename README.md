@@ -230,6 +230,10 @@ See the [Sprint 3 report](docs/sprints/sprint-03-report.md) for the sign-in scre
 
 See the [Sprint 4 report](docs/sprints/sprint-04-report.md) for a local dashboard screenshot, verification, the missing delete UI, and planning/ERD conflicts.
 
+## Sprint 5 delivery
+
+The [Sprint 5 report](docs/sprints/sprint-05-report.md) records the itinerary demo, verification and remaining limitations. The [Sprint 7 refinement](docs/sprints/sprint-07.md) is a draft, not an approved backlog.
+
 ## Login and sessions
 
 `GET /api/v1/me` requires a bearer access token and returns the current user's public fields. Missing or invalid tokens receive 401; role-protected endpoints return 403 for authenticated users without the required role.
