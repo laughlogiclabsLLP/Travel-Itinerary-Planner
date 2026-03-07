@@ -139,7 +139,7 @@ There is no delete button in the dashboard. **Deletion is irreversible:** verify
 
 Sign in to see your trips on Home. Select **Create trip** or **Edit trip** on a card, enter the title, destination, date range and currency, then save. New trips default to `draft`; change the status to move them into Upcoming or Past. The currency menu includes an Other option for any uppercase three-letter code. The optional cover URL can be cleared. The dashboard updates while saving and restores the previous card if the request fails; your form entries remain available to retry.
 
-Select **View itinerary** on a trip card to see its read-only days and activity cards. Day tabs support arrow keys, Home and End; cards show category, time, notes and cost when available. Empty days and loading errors have dedicated states. Editing activities is not yet available in the UI.
+Select **View itinerary** on a trip card to see its days and activity cards. Day tabs support arrow keys, Home and End; cards show category, time, notes and cost when available. Choose **Add activity** on a day or **Edit activity** on a card to open the form. Costs are entered as nonnegative integer minor units of the trip currency. Save failures retain the form for retry; if a create response is lost, check the itinerary before retrying to avoid duplicates. Empty days and loading errors have dedicated states.
 
 ![Create trip form filled with example Kyoto travel details](docs/sprints/assets/trip-form.png)
 
