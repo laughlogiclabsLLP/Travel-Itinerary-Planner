@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { clearSession, getAllTrips, getHealth, getItinerary, loginRequest, saveTrip } from './api'
+import { clearSession, getAllTrips, getHealth, getItinerary, loginRequest, saveActivity, saveTrip } from './api'
 
 afterEach(() => {
   clearSession()
@@ -120,6 +120,22 @@ describe('trip writes', () => {
 })
 
 describe('itinerary API', () => {
+  it('sends authenticated activity creates and updates to owner-scoped routes', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'access' }) }).mockResolvedValue({ ok: true, json: async () => ({ id: 20 }) })
+    vi.stubGlobal('fetch', fetchMock)
+    await loginRequest('user@example.test', 'password')
+    const data = { title: 'Temple', category: 'sightseeing' as const, start_time: null, end_time: null, notes: null, cost_minor: null }
+    await saveActivity(7, 10, data)
+    await saveActivity(7, 10, data, 20)
+    for (const [index, path, method] of [[1, '/api/v1/trips/7/days/10/activities', 'POST'], [2, '/api/v1/trips/7/activities/20', 'PATCH']] as const) {
+      const [url, init] = fetchMock.mock.calls[index]
+      expect(url).toBe(path)
+      expect(init.method).toBe(method)
+      expect(init.headers.get('Authorization')).toBe('Bearer access')
+      expect(init.headers.get('Content-Type')).toBe('application/json')
+      expect(JSON.parse(init.body)).toEqual(data)
+    }
+  })
   it('uses the authenticated shared client and forwards cancellation', async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ access_token: 'access' }) }).mockResolvedValueOnce({ ok: true, json: async () => ({ id: 7, days: [] }) })
     vi.stubGlobal('fetch', fetchMock)

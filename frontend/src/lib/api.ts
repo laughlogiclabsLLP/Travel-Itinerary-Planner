@@ -33,6 +33,14 @@ export interface Activity {
 }
 export interface ItineraryDay { id: number; trip_id: number; date: string; activities: Activity[] }
 export interface Itinerary extends Trip { days: ItineraryDay[] }
+export type ActivityInput = Pick<Activity, 'title' | 'category' | 'start_time' | 'end_time' | 'notes' | 'cost_minor'>
+export function saveActivity(tripId: number, dayId: number, data: ActivityInput, activityId?: number): Promise<Activity> {
+  return apiRequest<Activity>(activityId === undefined ? `/trips/${tripId}/days/${dayId}/activities` : `/trips/${tripId}/activities/${activityId}`, {
+    method: activityId === undefined ? 'POST' : 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+}
 export function getItinerary(id: number, signal?: AbortSignal): Promise<Itinerary> {
   return apiRequest<Itinerary>(`/trips/${id}/itinerary`, { signal })
 }
