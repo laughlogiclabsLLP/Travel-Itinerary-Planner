@@ -44,6 +44,7 @@ The API reads the optional repository-root `.env` file and `TIP_`-prefixed envir
 | --- | --- | --- |
 | `TIP_APP_NAME` | `Travel Itinerary Planner` | API title |
 | `TIP_APP_VERSION` | `0.1.0` | API version |
+| `TIP_ENV` | `development` | Set to `test` only on an isolated test server; the reset endpoint requires an in-memory SQLite database |
 | `TIP_JWT_SECRET` | unset | Required signing secret of at least 32 characters; set privately before using login or refresh |
 | `TIP_REFRESH_COOKIE_SECURE` | `true` | Require HTTPS for the refresh cookie; set `false` only for local HTTP development |
 | `TIP_DATABASE_URL` | SQLite database at `backend/itinerary.sqlite3` | SQLAlchemy URL; relative SQLite paths are relative to the process working directory |
