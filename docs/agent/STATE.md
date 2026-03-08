@@ -1,9 +1,10 @@
 # Agent state
 
 Current sprint: 6
-Current ticket: TIP-131 (activity drawer; merge pending)
-Last commit date used: 2026-03-07 09:51:02 -0500 (planned integration commit)
-Next free slot: 2026-03-07 18:39:20 -0500 (PR-49 merge slot reserved for 2026-03-07 15:14:48 -0500)
+Current ticket: TIP-132 (activity ordering; merge pending)
+Last commit date used: 2026-03-07 18:39:20 -0500 (API client)
+Next planned slot: 2026-03-07 21:46:55 -0500 (ordering implementation)
+Next ticket: TIP-133
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -35,7 +36,8 @@ Next free slot: 2026-03-07 18:39:20 -0500 (PR-49 merge slot reserved for 2026-03
 - TIP-128 — Demo seed command (merged in PR 46; direct GNU Make verification pending)
 - TIP-129 — Read-only itinerary view with day tabs and activity cards (merged in PR 47)
 - TIP-130 — Sprint 5 report, release notes and draft Sprint 7 refinement (merged in PR 48)
-- TIP-131 — Add and edit activity drawer (feature branch ready; merge pending)
+- TIP-131 — Add and edit activity drawer (merged in PR 49)
+- TIP-132 — Drag-and-drop ordering and cross-day moves (feature branch ready; merge pending)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
@@ -55,3 +57,4 @@ Next free slot: 2026-03-07 18:39:20 -0500 (PR-49 merge slot reserved for 2026-03
 - TIP-128's seed command is covered through its Python entry point and API tests, but direct `make seed` execution still requires GNU Make and an isolated local database.
 - Sprint 7 draft scope and estimates require review and approved ticket IDs before implementation.
 - A lost add-activity response may leave the activity saved; check the itinerary before retrying to avoid duplicates.
+- A lost ordering response can hide a successful server-side move; reload the itinerary before retrying.
