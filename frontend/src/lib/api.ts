@@ -34,6 +34,16 @@ export interface Activity {
 export interface ItineraryDay { id: number; trip_id: number; date: string; activities: Activity[] }
 export interface Itinerary extends Trip { days: ItineraryDay[] }
 export type ActivityInput = Pick<Activity, 'title' | 'category' | 'start_time' | 'end_time' | 'notes' | 'cost_minor'>
+export function reorderActivities(tripId: number, dayId: number, activityIds: number[]): Promise<Activity[]> {
+  return apiRequest<Activity[]>(`/trips/${tripId}/days/${dayId}/activities/order`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ activity_ids: activityIds }),
+  })
+}
+export function moveActivity(tripId: number, activityId: number, dayId: number, position: number): Promise<Activity> {
+  return apiRequest<Activity>(`/trips/${tripId}/activities/${activityId}`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ day_id: dayId, position }),
+  })
+}
 export function saveActivity(tripId: number, dayId: number, data: ActivityInput, activityId?: number): Promise<Activity> {
   return apiRequest<Activity>(activityId === undefined ? `/trips/${tripId}/days/${dayId}/activities` : `/trips/${tripId}/activities/${activityId}`, {
     method: activityId === undefined ? 'POST' : 'PATCH',

@@ -1,13 +1,13 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Itinerary from './Itinerary'
-import { getItinerary, saveActivity } from '../lib/api'
+import { getItinerary, moveActivity, reorderActivities, saveActivity } from '../lib/api'
 import type { Itinerary as ItineraryData } from '../lib/api'
 
 vi.mock('../auth/AuthContext', () => ({ useAuth: () => ({ user: { id: 1 } }) }))
-vi.mock('../lib/api', () => ({ getItinerary: vi.fn(), saveActivity: vi.fn() }))
+vi.mock('../lib/api', () => ({ getItinerary: vi.fn(), saveActivity: vi.fn(), moveActivity: vi.fn(), reorderActivities: vi.fn() }))
 const load = vi.mocked(getItinerary)
 const data: ItineraryData = { id: 1, title: 'Kyoto', destination: 'Japan', start_date: '2030-01-01', end_date: '2030-01-02', currency: 'JPY', status: 'draft', cover_url: null, days: [
   { id: 10, trip_id: 1, date: '2030-01-01', activities: [{ id: 20, day_id: 10, title: 'Temple', category: 'sightseeing', start_time: '09:30:00', end_time: null, notes: 'Bring water', cost_minor: null, position: 0 }] },
@@ -17,6 +17,71 @@ function show() { return render(<MemoryRouter initialEntries={['/trips/1/itinera
 afterEach(() => { cleanup(); vi.resetAllMocks() })
 
 describe('read-only itinerary', () => {
+  it('optimistically reorders using keyboard controls and rolls back a failed save', async () => {
+    const temple = data.days[0].activities[0]
+    load.mockResolvedValue({ ...data, days: [{ ...data.days[0], activities: [temple, { ...temple, id: 21, title: 'Garden', position: 1 }] }, data.days[1]] })
+    let reject!: (error: Error) => void
+    vi.mocked(reorderActivities).mockReturnValue(new Promise((_, fail) => { reject = fail }))
+    show()
+    await screen.findByText('Temple')
+    const button = screen.getByRole('button', { name: 'Move Garden up' })
+    button.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(within(screen.getByRole('list')).getAllByRole('heading').map((item) => item.textContent)).toEqual(['Garden', 'Temple'])
+    expect(reorderActivities).toHaveBeenCalledWith(1, 10, [21, 20])
+    expect(screen.getByRole('button', { name: 'Move Temple down' })).toBeDisabled()
+    reject(new Error('offline'))
+    expect(await screen.findByText(/previous order was restored/)).toBeInTheDocument()
+    expect(within(screen.getByRole('list')).getAllByRole('heading').map((item) => item.textContent)).toEqual(['Temple', 'Garden'])
+  })
+  it('moves across days with the selector and restores the source on failure', async () => {
+    load.mockResolvedValue(data)
+    vi.mocked(moveActivity).mockRejectedValue(new Error('offline'))
+    show()
+    await screen.findByText('Temple')
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Move Temple to day' }), '11')
+    expect(moveActivity).toHaveBeenCalledWith(1, 20, 11, 0)
+    expect(await screen.findByText(/previous order was restored/)).toBeInTheDocument()
+    expect(screen.getByText('Temple')).toBeInTheDocument()
+  })
+  it('drags an activity onto a different day and persists it', async () => {
+    load.mockResolvedValue(data)
+    vi.mocked(moveActivity).mockResolvedValue({ ...data.days[0].activities[0], day_id: 11 })
+    show()
+    const card = (await screen.findByText('Temple')).closest('li')!
+    fireEvent.dragStart(card)
+    fireEvent.dragOver(screen.getByRole('tab', { name: /Day 2/ }))
+    fireEvent.drop(screen.getByRole('tab', { name: /Day 2/ }))
+    expect(moveActivity).toHaveBeenCalledWith(1, 20, 11, 0)
+    await screen.findByText('Temple moved successfully.')
+    await userEvent.click(screen.getByRole('tab', { name: /Day 2/ }))
+    expect(screen.getByText('Temple')).toBeInTheDocument()
+  })
+  it('drags within a day and persists the new order', async () => {
+    const temple = data.days[0].activities[0]
+    const garden = { ...temple, id: 21, title: 'Garden', position: 1 }
+    load.mockResolvedValue({ ...data, days: [{ ...data.days[0], activities: [temple, garden] }, data.days[1]] })
+    vi.mocked(reorderActivities).mockResolvedValue([garden, temple])
+    show()
+    fireEvent.dragStart((await screen.findByText('Garden')).closest('li')!)
+    fireEvent.drop(screen.getByText('Temple').closest('li')!)
+    expect(reorderActivities).toHaveBeenCalledWith(1, 10, [21, 20])
+    await screen.findByText('Garden moved successfully.')
+    expect(within(screen.getByRole('list')).getAllByRole('heading').map((item) => item.textContent)).toEqual(['Garden', 'Temple'])
+  })
+  it('shows a cross-day move immediately while its request is pending', async () => {
+    load.mockResolvedValue(data)
+    let resolve!: (activity: typeof data.days[0]['activities'][0]) => void
+    vi.mocked(moveActivity).mockReturnValue(new Promise((done) => { resolve = done }))
+    show()
+    await screen.findByText('Temple')
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Move Temple to day' }), '11')
+    expect(screen.queryByText('Temple')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('tab', { name: /Day 2/ }))
+    expect(screen.getByText('Temple')).toBeInTheDocument()
+    resolve({ ...data.days[0].activities[0], day_id: 11 })
+    expect(await screen.findByText('Temple moved successfully.')).toBeInTheDocument()
+  })
   it('adds and edits activities in the selected day', async () => {
     load.mockResolvedValue(data)
     const saved = { ...data.days[0].activities[0], id: 21, day_id: 11, title: 'Garden' }

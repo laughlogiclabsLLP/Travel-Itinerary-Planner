@@ -141,6 +141,8 @@ Sign in to see your trips on Home. Select **Create trip** or **Edit trip** on a 
 
 Select **View itinerary** on a trip card to see its days and activity cards. Day tabs support arrow keys, Home and End; cards show category, time, notes and cost when available. Choose **Add activity** on a day or **Edit activity** on a card to open the form. Costs are entered as nonnegative integer minor units of the trip currency. Save failures retain the form for retry; if a create response is lost, check the itinerary before retrying to avoid duplicates. Empty days and loading errors have dedicated states.
 
+Drag a card onto another card to reorder it, or onto a day tab to append it to that day. Keyboard users can use the card's move up/down buttons and day selector. Changes appear immediately while saving; if saving fails, the previous display is restored. A lost response can still mean the server saved the change, so reload to check the latest itinerary before retrying.
+
 ![Create trip form filled with example Kyoto travel details](docs/sprints/assets/trip-form.png)
 
 The dashboard loads pages of your authenticated trip list and groups `draft` trips under Draft regardless of dates. Other statuses appear under Past when their end date is before today, or Upcoming otherwise (including trips in progress). Dates and countdowns use your local calendar date and update at midnight or when you return to the page. Use the tabs, including arrow keys, Home and End, to explore each group; loading, empty and retry states indicate when trips are unavailable. Pagination is not a snapshot: trips added, removed, or reordered while pages load can be missed; repeated trips are shown once.
