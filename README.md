@@ -186,6 +186,15 @@ The frontend UI kit provides reusable Button, Input, Card, Toast, Spinner, and E
 
 Backend tests can use the `db_session`, `client`, and `make_user` fixtures. They use an in-memory SQLite database, override the API session dependency, and roll back each test, including session commits. Migration integration tests use separate temporary files rather than the development database.
 
+For browser tests, install the backend development dependencies and npm dependencies first, then run:
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright starts its own loopback-only API and Vite servers on ports 8000 and 5173; stop other services using those ports first. It uses a fresh in-memory SQLite database and a public test-only signing key, never the development database. The test-only reset endpoint is absent outside `TIP_ENV=test` and refuses persistent or URI-configured databases. Do not expose a test-mode server to untrusted networks. Tests run serially because they reset the shared in-memory database. CI runs Chromium and uploads failure traces.
+
 ## Project status
 
 | Ticket | Status |
