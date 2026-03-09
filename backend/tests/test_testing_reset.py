@@ -1,6 +1,7 @@
 """Safety and isolation checks for the E2E-only database reset."""
 
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -25,8 +26,9 @@ def isolated_settings(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     get_settings.cache_clear()
 
 
+@pytest.mark.usefixtures("isolated_settings")
 def test_reset_is_restricted_to_in_memory_test_database(
-    isolated_settings: None, monkeypatch: pytest.MonkeyPatch, tmp_path: object
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     with TestClient(create_app()) as client:
         assert client.post("/api/v1/testing/reset").status_code == 204

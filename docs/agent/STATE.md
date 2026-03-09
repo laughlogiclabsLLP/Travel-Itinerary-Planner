@@ -1,10 +1,9 @@
 # Agent state
 
 Current sprint: 6
-Current ticket: TIP-132 (activity ordering; merge pending)
-Last commit date used: 2026-03-07 18:39:20 -0500 (API client)
-Next planned slot: 2026-03-07 21:46:55 -0500 (ordering implementation)
-Next ticket: TIP-133
+Current ticket: TIP-133 (Playwright E2E; local merge pending)
+Last commit date used: 2026-03-08 23:17:09 -0400 (ticket state and test cleanup)
+Next ticket: TIP-134
 
 ## Done
 - TIP-101 — Audit the existing repository (completed 2025-11-22)
@@ -37,7 +36,8 @@ Next ticket: TIP-133
 - TIP-129 — Read-only itinerary view with day tabs and activity cards (merged in PR 47)
 - TIP-130 — Sprint 5 report, release notes and draft Sprint 7 refinement (merged in PR 48)
 - TIP-131 — Add and edit activity drawer (merged in PR 49)
-- TIP-132 — Drag-and-drop ordering and cross-day moves (feature branch ready; merge pending)
+- TIP-132 — Drag-and-drop ordering and cross-day moves (merged in PR 50)
+- TIP-133 — Playwright journey and isolated test reset (feature branch; local merge pending)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
