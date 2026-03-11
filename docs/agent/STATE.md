@@ -2,7 +2,7 @@
 
 Current sprint: 6
 Current ticket: TIP-133 (Playwright E2E; local merge pending)
-Last commit date used: 2026-03-08 23:17:09 -0400 (ticket state and test cleanup)
+Last commit date used: 2026-03-10 23:35:35 -0400 (verification state)
 Next ticket: TIP-134
 
 ## Done
@@ -37,7 +37,7 @@ Next ticket: TIP-134
 - TIP-130 — Sprint 5 report, release notes and draft Sprint 7 refinement (merged in PR 48)
 - TIP-131 — Add and edit activity drawer (merged in PR 49)
 - TIP-132 — Drag-and-drop ordering and cross-day moves (merged in PR 50)
-- TIP-133 — Playwright journey and isolated test reset (feature branch; local merge pending)
+- TIP-133 — Playwright journey and isolated test reset; independent reset safety tests and local Chromium journey passed (local merge pending)
 
 ## Parking lot
 - Require the `Backend checks` and `Frontend checks` statuses in GitHub branch protection for `main`; repository settings cannot be configured from this local workflow.
