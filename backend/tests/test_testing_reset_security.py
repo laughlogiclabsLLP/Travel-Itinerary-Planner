@@ -41,6 +41,21 @@ def test_mismatched_cached_engine_cannot_be_reset(monkeypatch: pytest.MonkeyPatc
 
 
 @pytest.mark.usefixtures("test_environment")
+def test_reset_can_be_repeated_and_recreates_usable_schema() -> None:
+    with TestClient(create_app()) as client:
+        assert client.post("/api/v1/testing/reset").status_code == 204
+        with Session(get_engine()) as session:
+            session.add(User(email="removed@example.test", display_name="Removed"))
+            session.commit()
+        assert client.post("/api/v1/testing/reset").status_code == 204
+        with Session(get_engine()) as session:
+            assert session.scalar(select(User).where(User.email == "removed@example.test")) is None
+            session.add(User(email="new@example.test", display_name="New"))
+            session.commit()
+            assert session.scalar(select(User).where(User.email == "new@example.test")) is not None
+
+
+@pytest.mark.usefixtures("test_environment")
 def test_persistent_database_is_never_reset(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
