@@ -19,6 +19,7 @@ class Settings(BaseSettings):
 
     app_name: str = "Travel Itinerary Planner"
     app_version: str = "0.1.0"
+    env: Literal["development", "test", "production"] = "development"
     jwt_secret: SecretStr | None = None
     refresh_cookie_secure: bool = True
     database_url: str = f"sqlite:///{(PROJECT_ROOT / 'backend' / 'itinerary.sqlite3').as_posix()}"

@@ -7,11 +7,12 @@ export default defineConfig({
   envDir: './frontend',
   server: {
     proxy: {
-      '/api': 'http://localhost:8000',
+      '/api': 'http://127.0.0.1:8000',
     },
   },
   test: {
     environment: 'jsdom',
     setupFiles: './frontend/src/testSetup.ts',
+    include: ['frontend/src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
   },
 })
