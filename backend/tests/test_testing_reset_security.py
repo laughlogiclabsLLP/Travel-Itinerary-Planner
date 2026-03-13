@@ -56,6 +56,13 @@ def test_reset_can_be_repeated_and_recreates_usable_schema() -> None:
 
 
 @pytest.mark.usefixtures("test_environment")
+def test_reset_is_hidden_from_openapi_even_when_available() -> None:
+    with TestClient(create_app()) as client:
+        assert client.post("/api/v1/testing/reset").status_code == 204
+        assert "/api/v1/testing/reset" not in client.get("/api/v1/openapi.json").json()["paths"]
+
+
+@pytest.mark.usefixtures("test_environment")
 def test_persistent_database_is_never_reset(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
