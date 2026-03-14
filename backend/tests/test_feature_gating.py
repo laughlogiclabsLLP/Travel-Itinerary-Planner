@@ -47,6 +47,39 @@ def test_discovery_is_public_dynamic_and_never_exposes_values(
     assert "secret-marker" not in response.text
 
 
+@pytest.mark.parametrize(
+    ("name", "client_id", "client_secret"),
+    [
+        ("google_login", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"),
+        ("github_login", "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"),
+    ],
+)
+def test_oauth_discovery_requires_both_credentials_without_disclosure(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    name: str,
+    client_id: str,
+    client_secret: str,
+) -> None:
+    response = client.get("/api/v1/config/features")
+    assert response.json()[name] == {
+        "enabled": False,
+        "reason": f"missing {client_id}, {client_secret}",
+    }
+    monkeypatch.setenv(client_id, "fake-id-marker")
+    response = client.get("/api/v1/config/features")
+    assert response.json()[name] == {"enabled": False, "reason": f"missing {client_secret}"}
+    monkeypatch.setenv(client_secret, "fake-secret-marker")
+    response = client.get("/api/v1/config/features")
+    assert response.json()[name] == {"enabled": True, "reason": None}
+    assert "fake-id-marker" not in response.text
+    assert "fake-secret-marker" not in response.text
+    monkeypatch.setenv(client_id, " ")
+    response = client.get("/api/v1/config/features")
+    assert response.json()[name] == {"enabled": False, "reason": f"missing {client_id}"}
+    assert "fake-secret-marker" not in response.text
+
+
 @pytest.fixture(name="gated_client")
 def make_gated_client() -> Iterator[tuple[TestClient, Mock]]:
     app = create_app()
