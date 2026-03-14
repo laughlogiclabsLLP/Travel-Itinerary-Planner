@@ -15,6 +15,10 @@ Unknown feature names are programming errors. A disabled frontend control
 should remain visible and show a “Not configured yet” tooltip. Individual
 features can implement their documented fallback when appropriate.
 
+Google and GitHub sign-in are planned, not implemented. See the
+[Google](google-login.md) and [GitHub](github-login.md) preparation guides;
+the registry's presence check alone does not make sign-in available.
+
 ## Template for a new integration
 
 1. Add an `Integration` entry with a stable public name and all required
